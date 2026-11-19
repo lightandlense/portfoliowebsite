@@ -41,7 +41,7 @@ const projects = [
         title: 'Chromotion',
         description: 'Color a printed template with crayons. Hold it up to the camera. A computer vision pipeline reads each region, extracts the exact crayon colors, and brings the subject to life on screen. The same pipeline now powers three more installations.',
         tags: ['Computer Vision', 'Pixi.js', 'Python'],
-        image: '/images/casestudyimages/Chromotion/plane-screenshot.jpg',
+        image: '/images/casestudyimages/Chromotion/plane-pacific.jpg',
         slug: 'chromotion',
     },
     {

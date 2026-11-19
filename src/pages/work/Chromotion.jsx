@@ -81,11 +81,11 @@ export default function Chromotion() {
             >
                 <div className="cs__image cs__image--bleed">
                     <img
-                        src="/images/casestudyimages/Chromotion/plane-screenshot.jpg"
-                        alt="Draw A Plane — scanned WWII fighters flying over a carrier scene, part of the same scan-to-life pipeline Chromotion pioneered."
+                        src="/images/casestudyimages/Chromotion/plane-pacific.jpg"
+                        alt="Color A Plane — scanned WWII fighters flying over a carrier scene, part of the same scan-to-life pipeline Chromotion pioneered."
                     />
                     <p className="cs__image-caption">
-                        Draw A Plane, running the same pipeline Chromotion pioneered.
+                        Color A Plane, running the same pipeline Chromotion pioneered.
                     </p>
                 </div>
             </motion.div>
@@ -111,7 +111,7 @@ export default function Chromotion() {
                     <p className="cs__text">
                         The scanning pipeline auto-discovers new templates dropped into its
                         folder — adding a new subject requires no config changes. That same
-                        Draw A Fish and Draw A Plane run the same scan-to-life pipeline. A third build, Dino Aqua, is a 3D take on the same idea (print, color, scan, it comes alive), made fresh as a concept for Adobe Aqua.
+                        Draw A Fish and Color A Plane run the same scan-to-life pipeline. A third build, Dino Aqua, is a 3D take on the same idea (print, color, scan, it comes alive), made fresh as a concept for Adobe Aqua.
                     </p>
                     <p className="cs__text">
                         Dino Aqua is a 3D paint-your-plush-dino app for kids, iPad first, made as a concept for Adobe Aqua. Pick a stego, triceratops or T-rex, rotate it and paint right on the 3D model (or a flat side view), press Done, and it hatches out of a stitched plush egg into a felt toy world with felt trees, a felt volcano, drifting clouds and twinkling stars at night. Tap the ground to drop food and the dinos walk over to eat. Or print a coloring page, color it with crayons, scan it with the iPad, and the colors land on the 3D dino.
@@ -219,10 +219,10 @@ export default function Chromotion() {
                             <div className="chr__ba-image">
                                 <img
                                     src="/images/casestudyimages/Chromotion/plane-coloring.jpg"
-                                    alt="Draw A Plane online coloring page"
+                                    alt="Color A Plane online coloring page"
                                 />
                             </div>
-                            <p className="cs__image-caption"><strong>Draw A Plane</strong></p>
+                            <p className="cs__image-caption"><strong>Color A Plane</strong></p>
                         </div>
                     </div>
                 </motion.section>
@@ -261,10 +261,10 @@ export default function Chromotion() {
                             <div className="chr__ba-image">
                                 <img
                                     src="/images/casestudyimages/Chromotion/plane-printable.jpg"
-                                    alt="Draw A Plane printable coloring sheet with scan code"
+                                    alt="Color A Plane printable coloring sheet with scan code"
                                 />
                             </div>
-                            <p className="cs__image-caption"><strong>Draw A Plane</strong></p>
+                            <p className="cs__image-caption"><strong>Color A Plane</strong></p>
                         </div>
                     </div>
                 </motion.section>
@@ -302,11 +302,11 @@ export default function Chromotion() {
                         <div className="chr__ba-item">
                             <div className="chr__ba-image">
                                 <img
-                                    src="/images/casestudyimages/Chromotion/plane-screenshot.jpg"
-                                    alt="Draw A Plane carrier scene with scanned WWII fighters"
+                                    src="/images/casestudyimages/Chromotion/plane-pacific.jpg"
+                                    alt="Color A Plane carrier scene with scanned WWII planes over tropical islands"
                                 />
                             </div>
-                            <p className="cs__image-caption"><strong>Draw A Plane</strong></p>
+                            <p className="cs__image-caption"><strong>Color A Plane</strong></p>
                         </div>
                     </div>
 
@@ -315,7 +315,7 @@ export default function Chromotion() {
                         {' · '}
                         <a href="https://draw-a-fish-mu.vercel.app/welcome.html" target="_blank" rel="noreferrer">Draw A Fish ↗</a>
                         {' · '}
-                        <a href="https://draw-a-plane.vercel.app/welcome.html" target="_blank" rel="noreferrer">Draw A Plane ↗</a>
+                        <a href="https://draw-a-plane.vercel.app/welcome.html" target="_blank" rel="noreferrer">Color A Plane ↗</a>
                     </p>
                 </motion.section>
 
@@ -361,10 +361,10 @@ export default function Chromotion() {
                                     loop
                                     muted
                                     playsInline
-                                    aria-label="Draw A Plane demo — scanned WWII fighters flying over a carrier"
+                                    aria-label="Color A Plane demo — scanned WWII fighters flying over a carrier"
                                 />
                             </div>
-                            <p className="cs__image-caption"><strong>Draw A Plane</strong> Scanned WWII fighters flying over a carrier.</p>
+                            <p className="cs__image-caption"><strong>Color A Plane</strong> Scanned WWII fighters flying over a carrier.</p>
                         </div>
                     </div>
                 </motion.section>
@@ -398,7 +398,7 @@ export default function Chromotion() {
                         </div>
                         <div className="cs__spec">
                             <span className="cs__spec-label">Sibling Builds</span>
-                            <span className="cs__spec-value">Draw A Fish and Draw A Plane both run this exact pipeline: swap the template art, the pipeline doesn't change. Dino Aqua is a 3D concept for Adobe Aqua built fresh on the same idea: Three.js + Vite, GPU paint projected into the model's UV texture, coloring pages scanned with corner markers + QR (jsQR), a homography and per-texel side-camera projection. The dinos are rigged Blender models with walk, idle, turn and hop clips.</span>
+                            <span className="cs__spec-value">Draw A Fish and Color A Plane both run this exact pipeline: swap the template art, the pipeline doesn't change. Dino Aqua is a 3D concept for Adobe Aqua built fresh on the same idea: Three.js + Vite, GPU paint projected into the model's UV texture, coloring pages scanned with corner markers + QR (jsQR), a homography and per-texel side-camera projection. The dinos are rigged Blender models with walk, idle, turn and hop clips.</span>
                         </div>
                     </div>
                 </motion.section>
@@ -440,7 +440,7 @@ export default function Chromotion() {
                                 <p className="cs__takeaway-text">
                                     The pipeline discovers new templates by folder — dropping in
                                     a new subject requires no config edits. Draw A Fish
-                                    and Draw A Plane are proof: same scan-and-render core,
+                                    and Color A Plane are proof: same scan-and-render core,
                                     entirely different worlds.
                                 </p>
                             </div>
