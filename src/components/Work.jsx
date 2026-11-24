@@ -45,6 +45,16 @@ const projects = [
         slug: 'chromotion',
     },
     {
+        id: 19,
+        filters: ['installations', 'ai'],
+        category: 'Interactive Museum Prototype',
+        title: 'Color the Collection',
+        description: 'Color a page of The Starry Night, The Scream or the Mona Lisa, scan it, and the painting comes alive in your colors with the original brushwork still on top.',
+        tags: ['Three.js', 'Computer Vision', 'AI-Assisted'],
+        image: '/work/color-the-collection/images/ctc-poster.jpg',
+        slug: 'color-the-collection',
+    },
+    {
         id: 15,
         filters: ['ai'],
         category: 'AI Assistant — AWS Bedrock + Evals',

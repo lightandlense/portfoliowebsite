@@ -21,6 +21,13 @@ export const GLANCE = {
     problem: "Make a child's crayon colors on paper show up live on an animated subject, without asking them to do anything precise.",
     broke: 'Sprite-cut dinosaur legs looked stiff and bent when the head turned, and fins half-froze. Skeletal mesh skinning with per-leg bones fixed both.',
   },
+  'color-the-collection': {
+    result: 'A working prototype: three famous paintings that come alive in the colors of a scanned page.',
+    role: 'Concept, direction and build',
+    tech: 'Three.js, WebGL shaders, computer vision, optical flow, AI-assisted line art',
+    problem: "Give a museum coloring sheet somewhere to go, without losing the painter's brushwork.",
+    broke: 'Tilted photos put colors in the wrong areas. A whole-photo search for the corner squares fixed the three tilted test photos.',
+  },
   'real-time-experiments': {
     result: 'A running series of live, runnable interactive sketches: hand tracking, particle systems, audio-reactive visuals and WebGL.',
     role: 'Built the sketches',
