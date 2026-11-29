@@ -240,6 +240,9 @@ export const PROJECTS = [
       { type: 'p', text: 'Museums already hand out coloring sheets of their collections. This prototype gives the sheet somewhere to go: The Starry Night swirls, the figure in The Scream wails while two men stroll behind it, and the Mona Lisa looks around and winks, all wearing the colors from the page.' },
       { type: 'p', text: 'The colored pages in the video are computer-made test pages, so the pipeline could be checked against known colors.' },
       { type: 'video-grid', items: [{ src: '/work/color-the-collection/ctc-demo.mp4', label: 'Demo', caption: 'The page is colored, then the painting takes on its colors.' }] },
+      { type: 'h', text: 'The Gallery Wall' },
+      { type: 'p', text: 'Every scanned page hangs on a gallery wall. Each piece slides in on its wire in a frame shaped for its painting, the oldest one lifts out, and all of them keep moving in their own colors. Each painting is shown here in five different crayon palettes.' },
+      { type: 'video-grid', items: [{ src: '/work/color-the-collection/ctc-gallery.mp4', label: 'Gallery', caption: 'Nine colored pages arrive one after another. These are computer-made test pages.' }] },
       { type: 'h', text: 'The Pages' },
       { type: 'image-row', items: [
         { src: '/work/color-the-collection/images/ctc-starry-page.jpg', alt: 'The Starry Night coloring page', caption: 'The Starry Night' },
@@ -266,7 +269,8 @@ export const PROJECTS = [
       { type: 'h', text: 'Implementation' },
       { type: 'specs', items: [
         { label: 'Starry Night and Scream', value: 'Three.js shaders that move the painting\'s own pixels, in seamless loops' },
-        { label: 'Mona Lisa', value: 'One animated clip made once; colors are carried onto it with optical flow' },
+        { label: 'Mona Lisa', value: 'One AI-animated clip made once; a shader carries the colors onto every frame with precomputed optical flow, live in the browser' },
+        { label: 'Gallery wall', value: 'Three.js room with carved frames sized to each painting; each frame runs its own painting page' },
         { label: 'Page art', value: 'AI-assisted line art, matched to public domain paintings' },
         { label: 'Status', value: 'Prototype. Not yet tested with visitors.' },
       ]},
