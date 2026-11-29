@@ -937,6 +937,40 @@ export const PROJECTS = [
     accent: '#f5a524',
     icon: { glyph: '📺', color: '#f5a524' },
   },
+  {
+    id: 'photography',
+    slug: 'photography',
+    title: 'Photography',
+    hideFromRail: true,
+    category: 'Photography: Portrait, Beauty, Fashion, Light Painting',
+    tags: ['Portrait', 'Beauty', 'Fashion', 'Lighting', 'Retouching', 'Light Painting'],
+    stats: [
+      { value: '5', label: 'Galleries' },
+      { value: '4 yrs', label: 'Teaching at WPPI' },
+      { value: '1', label: 'Guinness World Record' },
+    ],
+    hero: { type: 'image', src: '/images/photography/fashion-1.jpg' },
+    body: [
+      { type: 'p', text: 'Before the code there was the camera. I shoot portrait, beauty and fashion work, plus light painting and drone photography. The full galleries live on my photography site.' },
+      { type: 'h', text: 'Beauty' },
+      { type: 'image-row', items: [
+        { src: '/images/photography/beauty-1.jpg', alt: 'Beauty portrait on a white background' },
+        { src: '/images/photography/beauty-2.jpg', alt: 'Beauty portrait on a warm brown background' },
+        { src: '/images/photography/beauty-3.jpg', alt: 'Beauty portrait on a black background' },
+      ]},
+      { type: 'h', text: 'Fashion' },
+      { type: 'image-row', items: [
+        { src: '/images/photography/fashion-1.jpg', alt: 'Model in a flowing dark gown among white rock formations' },
+        { src: '/images/photography/fashion-2.jpg', alt: 'Model in a red gown in a red rock canyon' },
+        { src: '/images/photography/fashion-3.jpg', alt: 'Model in a white gown among stone columns' },
+      ]},
+      { type: 'h', text: 'Why It Matters Here' },
+      { type: 'p', text: 'Lighting, skin, color and composition are the same judgment calls whether the image comes from a camera or a model. I have taught photography workshops at WPPI and ImagingUSA, and I hold the Guinness World Record for the Largest Light Drawing by UAV.' },
+    ],
+    links: [{ kind: 'live', label: 'See the full photography portfolio', url: 'https://photo.lightandlense.com/' }],
+    accent: '#e879f9',
+    icon: { glyph: '📷', color: '#e879f9' },
+  },
   COOKIE_HEIST,
 ];
 
