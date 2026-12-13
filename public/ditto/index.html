@@ -33,7 +33,7 @@
 </head>
 <body>
 <div id="ar"></div>
-<div id="start"><div>Hold your Ditto card in front of the camera, then tilt it.</div><button id="go">Start</button></div>
+<div id="start"><div>Hold your Ditto card in front of the camera, then tilt it.</div><button id="go" disabled>Loading&hellip;</button></div>
 <div id="hud"></div>
 <div id="guide">
   <div id="hint"><div class="card"></div>Rock the card to pick a creature<br>Tip it to transform Ditto</div>
@@ -41,7 +41,7 @@
 <script type="module">
 import * as THREE from "three";
 import { MindARThree } from "mindar-image-three";
-import { pick, ELEMENTS } from "./tilt.js?v=2";  // bump to bust phone cache
+import { pick, ELEMENTS } from "./tilt.js?v=3";  // bump to bust phone cache
 
 // Art window on the flattened 630x880 card (assets/ditto-card.jpg): x 72-575, y 107-450.
 // MindAR units: card width = 1, origin = card centre, +y up.
@@ -60,17 +60,22 @@ let learned = false;  // the big hint hides for good once someone has morphed pa
 const loader = new THREE.TextureLoader();
 const load = (u) => { const t = loader.load(u); t.colorSpace = THREE.SRGBColorSpace; return t; };
 // One morph clip per creature (frame 0 = Ditto, last frame = creature). Tilt scrubs the clip.
+const loads = [];
 const videos = Object.fromEntries(ELEMENTS.map((e) => {
   const v = document.createElement("video");
   Object.assign(v, { muted: true, playsInline: true, preload: "auto" });
   v.setAttribute("playsinline", ""); v.setAttribute("muted", "");
   // Whole clip in memory (~1.2 MB): seeking then works on any host, even ones without HTTP Range support.
-  fetch(`morph/${e}.mp4`).then((r) => r.blob()).then((b) => { v.src = URL.createObjectURL(b); })
+  const ready = fetch(`morph/${e}.mp4`).then((r) => r.blob()).then((b) => { v.src = URL.createObjectURL(b); })
     .catch(() => { v.src = `morph/${e}.mp4`; });
   const tex = new THREE.VideoTexture(v); tex.colorSpace = THREE.SRGBColorSpace;
+  v.addEventListener("seeked", () => (tex.needsUpdate = true));  // iOS: a paused video gets no frame callback after a seek
+  loads.push(ready);
   return [e, { v, tex }];
 }));
 // iOS only decodes/seeks a video after a play() inside a user gesture: prime them all on Start.
+// Start stays locked until every clip has a src, so the play() inside the tap unlocks all of them.
+Promise.all(loads).then(() => { const b = document.getElementById("go"); b.disabled = false; b.textContent = "Start"; });
 const primeVideos = () => Promise.all(Object.values(videos).map(({ v }) => v.play().then(() => v.pause()).catch(() => {})));
 
 // uB = current creature's clip, uC = previous one; uSwap crossfades when you rock to a new creature.
