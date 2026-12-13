@@ -2,7 +2,7 @@
 // tip it toward/away to run the morph (0 = Ditto, 1 = full creature). x/y = sine of the lean.
 export const ELEMENTS = ["fire", "lightning", "grass", "psychic", "water", "metal", "darkness", "fighting"];
 const X_RANGE = 0.45;            // rock this far either way to reach the end creatures
-const Y_DEAD = 0.06, Y_FULL = 0.35;  // ponytail: tip thresholds, tune on the real card
+const Y_DEAD = 0.04, Y_FULL = 0.2;  // ~2-12 deg. 0.35 (~20 deg) was too hard to reach while MindAR still tracks
 const HYST = 0.25;               // of one slot: stops flicker at a slot boundary
 
 let last = 0;
