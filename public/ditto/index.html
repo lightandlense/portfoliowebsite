@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Ditto Fusion AR</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: system-ui, sans-serif; }
+  #ar { position: absolute; inset: 0; z-index: 0; }  /* own stacking context: MindAR puts the camera video at z-index -2, else the body background covers it */
+  #hud { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; color: #fff; font-size: 15px;
+         text-shadow: 0 1px 4px #000; pointer-events: none; z-index: 10; }
+  #start { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; align-items: center;
+           justify-content: center; color: #fff; z-index: 20; background: #111; text-align: center; padding: 20px; }
+  #start button { font-size: 20px; padding: 14px 28px; border-radius: 30px; border: 0; background: #ffcb05; color: #222; }
+  /* Tilt guide: 8 creature dots along the bottom (rock left/right), morph meter on the right (tip). */
+  #guide { position: absolute; inset: 0; pointer-events: none; z-index: 10; color: #fff; opacity: 0; transition: opacity .3s;
+           text-shadow: 0 1px 4px #000; font-size: 13px; }
+  #guide.on { opacity: 1; }
+  #hint { position: absolute; left: 0; right: 0; top: 18%; text-align: center; font-size: 17px; transition: opacity .6s; }
+  #hint .card { width: 44px; height: 60px; margin: 0 auto 12px; border: 3px solid #ffcb05; border-radius: 5px;
+                animation: wob 3.2s ease-in-out infinite; }
+  @keyframes wob { 0%,100% { transform: perspective(200px) rotateY(0) rotateX(0); }
+    20% { transform: perspective(200px) rotateY(-35deg); } 40% { transform: perspective(200px) rotateY(35deg); }
+    60%,80% { transform: perspective(200px) rotateX(40deg); } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+  "mindar-image-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
+} }
+</script>
+</head>
+<body>
+<div id="ar"></div>
+<div id="start"><div>Hold your Ditto card in front of the camera, then tilt it.</div><button id="go">Start</button></div>
+<div id="hud"></div>
+<div id="guide">
+  <div id="hint"><div class="card"></div>Rock the card to pick a creature<br>Tip it to transform Ditto</div>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { MindARThree } from "mindar-image-three";
+import { pick, ELEMENTS } from "./tilt.js";
+
+// Art window on the flattened 630x880 card (assets/ditto-card.jpg): x 72-575, y 107-450.
+// MindAR units: card width = 1, origin = card centre, +y up.
+const CARD_W = 630, CARD_H = 880, ART = { x0: 72, x1: 575, y0: 107, y1: 450 };
+const artW = (ART.x1 - ART.x0) / CARD_W, artH = (ART.y1 - ART.y0) / CARD_W;
+const artX = ((ART.x0 + ART.x1) / 2 - CARD_W / 2) / CARD_W;
+const artY = (CARD_H / 2 - (ART.y0 + ART.y1) / 2) / CARD_W;
+
+const hud = document.getElementById("hud");
+const COLORS = { fire: "#ff6a2b", lightning: "#ffd21f", grass: "#5fbf4a", psychic: "#d36bff",
+                 water: "#3aa8ff", metal: "#c3ccd4", darkness: "#2a1f2a", fighting: "#c9602f" };
+const guide = document.getElementById("guide"), hint = document.getElementById("hint");
+const ICONS = { fire: "\u{1F525}", lightning: "\u26A1", grass: "\u{1F33F}", psychic: "\u{1F441}", water: "\u{1F4A7}",
+                metal: "\u2699", darkness: "\u{1F319}", fighting: "\u{1F44A}" };
+let learned = false;  // the big hint hides for good once someone has morphed past halfway
+const loader = new THREE.TextureLoader();
+const load = (u) => { const t = loader.load(u); t.colorSpace = THREE.SRGBColorSpace; return t; };
+// One morph clip per creature (frame 0 = Ditto, last frame = creature). Tilt scrubs the clip.
+const videos = Object.fromEntries(ELEMENTS.map((e) => {
+  const v = document.createElement("video");
+  Object.assign(v, { muted: true, playsInline: true, preload: "auto" });
+  v.setAttribute("playsinline", ""); v.setAttribute("muted", "");
+  // Whole clip in memory (~1.2 MB): seeking then works on any host, even ones without HTTP Range support.
+  fetch(`morph/${e}.mp4`).then((r) => r.blob()).then((b) => { v.src = URL.createObjectURL(b); })
+    .catch(() => { v.src = `morph/${e}.mp4`; });
+  const tex = new THREE.VideoTexture(v); tex.colorSpace = THREE.SRGBColorSpace;
+  return [e, { v, tex }];
+}));
+// iOS only decodes/seeks a video after a play() inside a user gesture: prime them all on Start.
+const primeVideos = () => Promise.all(Object.values(videos).map(({ v }) => v.play().then(() => v.pause()).catch(() => {})));
+
+// uB = current creature's clip, uC = previous one; uSwap crossfades when you rock to a new creature.
+const mat = new THREE.ShaderMaterial({
+  transparent: true,
+  uniforms: { uB: { value: videos.fire.tex }, uC: { value: videos.fire.tex }, uSwap: { value: 1 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
+  fragmentShader: `uniform sampler2D uB, uC; uniform float uSwap; varying vec2 vUv;
+    void main(){ vec4 c = mix(texture2D(uC, vUv), texture2D(uB, vUv), uSwap); gl_FragColor = vec4(c.rgb, 1.); }`,
+});
+const art = new THREE.Mesh(new THREE.PlaneGeometry(artW, artH), mat);
+art.position.set(artX, artY, 0.002);
+
+// On-card interface, like the reference: a holo panel over the Pokemon Power text box (card px x 40-592, y 515-705).
+const PANEL = { x0: 40, x1: 592, y0: 515, y1: 705 };
+const pc = document.createElement("canvas"); pc.width = 1024; pc.height = Math.round(1024 * (PANEL.y1 - PANEL.y0) / (PANEL.x1 - PANEL.x0));
+const g = pc.getContext("2d"), panelTex = new THREE.CanvasTexture(pc); panelTex.colorSpace = THREE.SRGBColorSpace;
+const panel = new THREE.Mesh(new THREE.PlaneGeometry((PANEL.x1 - PANEL.x0) / CARD_W, (PANEL.y1 - PANEL.y0) / CARD_W),
+  new THREE.MeshBasicMaterial({ map: panelTex, transparent: true }));
+panel.position.set(((PANEL.x0 + PANEL.x1) / 2 - CARD_W / 2) / CARD_W, (CARD_H / 2 - (PANEL.y0 + PANEL.y1) / 2) / CARD_W, 0.002);
+
+function drawPanel(el, t, rock) {
+  const W = pc.width, H = pc.height, col = COLORS[el];
+  // holo foil: pastel rainbow that slides as the card rocks
+  const s = rock * W * 1.5, bg = g.createLinearGradient(-W + s, 0, 2 * W + s, H);
+  ["#fde2f3", "#d9f0ff", "#e4ffe0", "#fff6d6", "#f1defe", "#d9f0ff", "#fde2f3"].forEach((c, i, a) => bg.addColorStop(i / (a.length - 1), c));
+  g.fillStyle = bg; g.beginPath(); g.roundRect(0, 0, W, H, 22); g.fill();
+  // element wheel: 8 spokes, current one lit
+  const cx = H * 0.7, cy = H / 2, R = H * 0.4;
+  ELEMENTS.forEach((e, i) => {
+    const a = -Math.PI / 2 + i * Math.PI / 4, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R, on = e === el;
+    g.strokeStyle = on ? col : "#fffc"; g.lineWidth = on ? 9 : 5;
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * R * (on ? 1 : 0.8), cy + Math.sin(a) * R * (on ? 1 : 0.8)); g.stroke();
+    g.fillStyle = COLORS[e]; g.globalAlpha = on ? 1 : 0.55;
+    g.beginPath(); g.arc(x, y, on ? 26 : 17, 0, 7); g.fill(); g.globalAlpha = 1;
+    g.strokeStyle = "#fff"; g.lineWidth = on ? 5 : 3; g.stroke();
+  });
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(cx, cy, 12, 0, 7); g.fill();
+  // badge: element disc, ring fills with the morph
+  const bx = W - H * 0.62, by = H * 0.44, br = H * 0.3;
+  g.lineWidth = 16; g.strokeStyle = "#0002"; g.beginPath(); g.arc(bx, by, br + 14, 0, 7); g.stroke();
+  g.strokeStyle = col; g.beginPath(); g.arc(bx, by, br + 14, -Math.PI / 2, -Math.PI / 2 + t * 2 * Math.PI); g.stroke();
+  const rg = g.createRadialGradient(bx - br * 0.3, by - br * 0.3, 4, bx, by, br);
+  rg.addColorStop(0, "#fff"); rg.addColorStop(0.35, col); rg.addColorStop(1, "#0006");
+  g.fillStyle = rg; g.beginPath(); g.arc(bx, by, br, 0, 7); g.fill();
+  g.font = `${br * 1.05}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ICONS[el], bx, by + 4);
+  g.font = `bold ${H * 0.13}px system-ui, sans-serif`; g.fillStyle = "#333"; g.textBaseline = "alphabetic";
+  g.fillText(el.toUpperCase(), bx, H - 12);
+  panelTex.needsUpdate = true;
+}
+
+// Glowing outline around the whole tracked card.
+const FH = CARD_H / CARD_W, B = 0.018, frameShape = new THREE.Shape();
+frameShape.moveTo(-0.5 - B, -FH / 2 - B); frameShape.lineTo(0.5 + B, -FH / 2 - B); frameShape.lineTo(0.5 + B, FH / 2 + B); frameShape.lineTo(-0.5 - B, FH / 2 + B);
+const hole = new THREE.Path(); hole.moveTo(-0.5, -FH / 2); hole.lineTo(-0.5, FH / 2); hole.lineTo(0.5, FH / 2); hole.lineTo(0.5, -FH / 2);
+frameShape.holes.push(hole);
+const frame = new THREE.Mesh(new THREE.ShapeGeometry(frameShape), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 }));
+frame.position.z = 0.001;
+const overlay = new THREE.Group(); overlay.add(art, panel, frame);
+
+let tilt = { x: 0, y: 0 }, cur = "fire", prev = "fire", tSmooth = 0;
+function scrub(v, t) {
+  if (!v.duration || v.seeking) return;
+  const target = t * (v.duration - 0.05);
+  if (Math.abs(v.currentTime - target) > 1 / 32) v.currentTime = target;  // ponytail: 1/32 s = half a frame at 16 fps
+}
+function tick(dt) {
+  const { element, t } = pick(tilt.x, tilt.y);
+  if (element !== cur) {
+    prev = cur; cur = element;
+    mat.uniforms.uC.value = videos[prev].tex; mat.uniforms.uB.value = videos[cur].tex; mat.uniforms.uSwap.value = 0;
+  }
+  mat.uniforms.uSwap.value = Math.min(1, mat.uniforms.uSwap.value + dt * 5);
+  tSmooth += (t - tSmooth) * Math.min(1, dt * 12);
+  scrub(videos[cur].v, tSmooth);
+  if (mat.uniforms.uSwap.value < 1) scrub(videos[prev].v, tSmooth);
+  hud.textContent = "";
+  guide.classList.add("on");
+  drawPanel(cur, tSmooth, tilt.x);
+  frame.material.color.set(COLORS[cur]).lerp(new THREE.Color(0xffffff), 1 - tSmooth);  // outline takes the element colour as it morphs
+  if (tSmooth > 0.5) learned = true;
+  hint.style.opacity = learned ? 0 : 1;
+}
+
+async function startAR() {
+  const mindar = new MindARThree({ container: document.getElementById("ar"), imageTargetSrc: "assets/ditto.mind", uiScanning: "no", uiLoading: "no",
+    filterMinCF: 0.0005, filterBeta: 0.01 });  // ponytail: One Euro filter; raise filterBeta if lag, lower if jitter
+  const { renderer, scene, camera } = mindar;
+  const anchor = mindar.addAnchor(0);
+  anchor.group.add(overlay); overlay.visible = false;
+  anchor.onTargetFound = () => (overlay.visible = true);
+  anchor.onTargetLost = () => { overlay.visible = false; guide.classList.remove("on"); hud.textContent = "Show the card"; };
+  hud.textContent = "Show the card";
+  await mindar.start();
+  const inv = new THREE.Matrix4(), cam = new THREE.Vector3(), clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const dt = clock.getDelta();
+    if (overlay.visible) {
+      // Camera position in the card's own frame: its x/y lean is the tilt direction and amount.
+      inv.copy(anchor.group.matrixWorld).invert();
+      cam.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(inv).normalize();
+      tilt.x += (cam.x - tilt.x) * 0.3; tilt.y += (cam.y - tilt.y) * 0.3;
+      tick(dt);
+    }
+    renderer.render(scene, camera);
+  });
+}
+
+function startSim() {  // desktop test: mouse = tilt
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(innerWidth, innerHeight); document.getElementById("ar").appendChild(renderer.domElement);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.01, 10);
+  camera.position.set(0, 0, 2.1);  // whole card in view, panel included
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(1, CARD_H / CARD_W), new THREE.MeshBasicMaterial({ map: load("assets/ditto-card.jpg") }));
+  scene.add(card, overlay);
+  window.__state = () => ({ cur, t: tSmooth, time: videos[cur].v.currentTime, dur: videos[cur].v.duration });
+  addEventListener("pointermove", (e) => { tilt.x = (e.clientX / innerWidth - 0.5); tilt.y = -(e.clientY / innerHeight - 0.5); });
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => { tick(clock.getDelta()); renderer.render(scene, camera); });
+  window.__setTilt = (x, y) => (tilt = { x, y });  // for headless checks
+}
+
+document.getElementById("go").onclick = () => {
+  document.getElementById("start").remove();
+  primeVideos();
+  Promise.resolve().then(new URLSearchParams(location.search).has("sim") ? startSim : startAR)
+    .catch((e) => (hud.textContent = "Camera error: " + e.message));
+};
+</script>
+</body>
+</html>
