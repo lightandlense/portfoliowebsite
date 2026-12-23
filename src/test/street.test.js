@@ -1,0 +1,48 @@
+import { describe, it, expect } from 'vitest';
+import { existsSync } from 'node:fs';
+import { PROJECTS } from '../os/data/projects';
+import { RESUME } from '../os/data/resume';
+import { BUILDINGS, DIRECTORY, PROJECT_IDS, projectUrl, siteUrl } from '../../public/street/data.js';
+import { slotX, slotFromHash, settle, nearest, makeWheel, SPACING } from '../../public/street/nav.js';
+
+const real = PROJECTS.map((p) => p.id), listed = [...PROJECT_IDS, ...DIRECTORY.filter((d) => !d.page).map((d) => d.id)];
+
+describe('street data', () => {
+  it('only links to projects that exist, each once', () => {
+    expect(listed.filter((id) => !real.includes(id))).toEqual([]);
+    expect(new Set(listed).size).toBe(listed.length);
+    BUILDINGS.filter((b) => b.more?.id).forEach((b) => expect(real).toContain(b.more.id));
+  });
+  it('covers every project, with Color the Collection only inside Chromotion', () => {
+    expect(real.filter((id) => !listed.includes(id))).toEqual(['color-the-collection']);
+    expect(BUILDINGS.find((b) => b.id === 'chromotion').more.id).toBe('color-the-collection');
+  });
+  it('has its pictures and the current resume file', () => {
+    BUILDINGS.filter((b) => b.img).forEach((b) => expect(existsSync(`public/street/${b.img}`), b.img).toBe(true));
+    DIRECTORY.filter((d) => d.more?.site).forEach((d) => expect(d.more.site).toBe(RESUME.pdf));
+  });
+  it('uses the job-application link format', () => {
+    expect(projectUrl('paintsong', 'portfolio.lightandlense.com')).toBe('/?open=project:paintsong');
+    expect(projectUrl('paintsong', 'elsewhere')).toBe('https://portfolio.lightandlense.com/?open=project:paintsong');
+    expect(siteUrl('/a b.pdf', 'localhost')).toBe('/a%20b.pdf');
+  });
+});
+
+describe('street movement', () => {
+  const ids = BUILDINGS.map((b) => b.id), n = ids.length;
+  it('turns an address into a building and back', () => {
+    ids.forEach((id, i) => expect(slotFromHash(`#${id}`, ids)).toBe(i));
+    ['', '#', '#nope', undefined].forEach((h) => expect(slotFromHash(h, ids)).toBe(0));
+  });
+  it('always settles on a real building', () => {
+    for (let from = 0; from < n; from++) for (let d = -200; d <= 200; d += 7) for (const v of [-40, 0, 40]) { const s = settle(from, d, v, n); expect(Number.isInteger(s) && s >= 0 && s < n).toBe(true); }
+    expect(nearest(slotX(3) + SPACING * .4, n)).toBe(3);
+  });
+  it('ignores a small nudge, follows a real swipe or a flick', () => {
+    expect(settle(2, 2, 0, n)).toBe(2); expect(settle(2, 8, 0, n)).toBe(3); expect(settle(2, -3, -20, n)).toBe(1); expect(settle(2, 3, -20, n)).toBe(2);
+  });
+  it('moves one building per wheel burst', () => {
+    const w = makeWheel(); let sum = 0; for (let t = 0; t < 600; t += 16) sum += w(30, t); expect(sum).toBe(1);
+    expect(w(100, 1000)).toBe(1); expect(w(-100, 1400)).toBe(-1);
+  });
+});

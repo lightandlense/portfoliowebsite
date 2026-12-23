@@ -1,0 +1,74 @@
+import { BUILDINGS } from './data.js';
+import { slotX, slotFromHash, settle, makeWheel, clampSlot } from './nav.js';
+import { $, openPanel, buildList, setBuilding, setHint, panelOpen } from './ui.js';
+import { sound } from './sound.js';
+
+const n = BUILDINGS.length, ids = BUILDINGS.map(b => b.id), still = matchMedia('(prefers-reduced-motion: reduce)').matches, canvas = $('street');
+let idx = slotFromHash(location.hash, ids), stage = null, list = [], goTo = null;
+const openList = () => { if (!$('list').open) $('list').showModal(); };
+buildList(null); $('all').onclick = openList;
+
+try { stage = (await import('./stage.js')).createStage(canvas, n); } catch (e) { console.warn('3D is not available, showing the list instead.', e); document.body.classList.add('flat'); $('list').show(); }
+if (stage) await run();
+
+async function run() {
+  let camX = slotX(idx), camV = 0, drag = 0, road = null, press = null, used = false, idle = 0, demoed = new Set(), played = new Set(), path = null, time = 0, moving = 0, last = performance.now();
+  const at = { x: camX - 11, y: 4 }, want = { ...at };
+  const sweep = (pts, secs) => { path = { pts: [[want.x - slotX(idx), want.y], ...pts], t: 0, secs, slot: idx }; };
+  const ctx = i => ({ id: ids[i], sound, still, sweep, openEntry: openPanel, openList });
+  const load = { 'urban-projection': './buildings/urban.js', directory: './buildings/directory.js' };
+  const mods = await Promise.all(BUILDINGS.map(b => import(load[b.id] || './buildings/dark.js')));
+  list = mods.map((m, i) => { const b = m.create(ctx(i)); b.group.position.x = slotX(i); stage.scene.add(b.group); return b; });
+  const local = p => ({ x: p.x - slotX(idx), y: p.y });
+
+  goTo = (i, hash = true) => {
+    i = clampSlot(i, n); if (i !== idx) { list[idx].pointer('out'); list[idx].leave(); idx = i; list[idx].enter(); idle = 0; path = null; used = false; }
+    setBuilding(idx, played.has(idx)); if (hash) try { history.replaceState(null, '', `#${ids[idx]}`); } catch { /* some viewers refuse this; the street still works */ }
+    if (still) { camX = slotX(idx); camV = 0; }
+  };
+  buildList(goTo); list[idx].enter(); setBuilding(idx, false);
+  addEventListener('hashchange', () => { const i = slotFromHash(location.hash, ids); if (i !== idx) goTo(i, false); });
+
+  /* controls */
+  $('prev').onclick = () => goTo(idx - 1); $('next').onclick = () => goTo(idx + 1);
+  $('open').onclick = () => ids[idx] === 'directory' ? openList() : openPanel(BUILDINGS[idx]);
+  $('sound').onclick = () => { const on = sound.toggle(); $('sound').textContent = on ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', on); };
+  const wheel = makeWheel(); addEventListener('wheel', e => { if (panelOpen() || e.ctrlKey) return; e.preventDefault(); const s = wheel(Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, e.timeStamp); if (s) goTo(idx + s); }, { passive: false });
+  addEventListener('keydown', e => { if (panelOpen() || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') goTo(idx + 1); else if (e.key === 'ArrowLeft') goTo(idx - 1); else if (e.target === canvas && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); used = true; path = null; want.x = slotX(idx); want.y = 8; list[idx].finish(); } });
+
+  /* pointer: a press that starts on the road moves the street, anywhere else plays */
+  const aim = p => { want.x = Math.min(Math.max(p.x, camX - 14), camX + 14); want.y = Math.min(17, Math.max(.8, p.y)); used = true; path = null; idle = 0; };
+  canvas.addEventListener('pointermove', e => {
+    if (road && e.pointerId === road.id) { drag = (road.x - e.clientX) * stage.metresPerPixel; const dt = Math.max(1, e.timeStamp - road.t) / 1000; road.v = road.v * .6 + ((road.lx - e.clientX) * stage.metresPerPixel / dt) * .4; road.lx = e.clientX; road.t = e.timeStamp; return; }
+    if (press && e.pointerId !== press.id) return; const p = stage.toWall(e.clientX, e.clientY); if (!p) return;
+    aim(p); canvas.classList.toggle('hand', !!list[idx].pointer('move', local(p)));
+  });
+  canvas.addEventListener('pointerdown', e => {
+    if (road || press) return; const p = stage.toWall(e.clientX, e.clientY); if (!p) return; try { canvas.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+    if (p.y < .1) { road = { id: e.pointerId, x: e.clientX, lx: e.clientX, t: e.timeStamp, v: 0 }; return; }
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; aim(p); list[idx].pointer('down', local(p));
+  });
+  const release = (e, cancelled) => {
+    if (road && e.pointerId === road.id) { const to = cancelled ? idx : settle(idx, drag, e.timeStamp - road.t > 90 ? 0 : road.v, n); camX += drag; drag = 0; road = null; goTo(to); return; }
+    if (!press || e.pointerId !== press.id) return; const p = stage.toWall(e.clientX, e.clientY), tap = !cancelled && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 10 && e.timeStamp - press.t < 600; press = null; if (!p) return;
+    list[idx].pointer('up', local(p)); if (tap) list[idx].pointer('tap', local(p)); if (e.pointerType !== 'mouse') list[idx].pointer('out');
+  };
+  canvas.addEventListener('pointerup', e => release(e, false)); canvas.addEventListener('pointercancel', e => release(e, true)); canvas.addEventListener('pointerleave', () => { if (!press) list[idx].pointer('out'); });
+
+  function step(dt) {
+    time += dt; const goal = slotX(idx);
+    if (!road) { const w = 7.2, a = w * w * (goal - camX) - 2 * w * camV; camV += a * dt; const d = camV * dt; camX += d; if (!used || !press) { want.x += d; at.x += d; } if (Math.abs(goal - camX) < .002 && Math.abs(camV) < .01) { camX = goal; camV = 0; } }
+    const settled = Math.abs(goal - camX) < 1.5 && !road; stage.moveTo(Math.min(slotX(n - 1) + 6, Math.max(-6, camX + drag)));
+    if (!used && settled) { idle += dt; if (!demoed.has(idx) && idle > (demoed.size ? 2.2 : .5)) { demoed.add(idx); if (still) { want.x = goal; want.y = 8; } else list[idx].demo(); } }
+    if (path && path.slot === idx) { path.t += dt; const k = Math.min(1, path.t / path.secs) * (path.pts.length - 1), i = Math.min(path.pts.length - 2, Math.floor(k)), f = k - i, e = f * f * (3 - 2 * f), [a, b] = [path.pts[i], path.pts[i + 1]]; want.x = goal + a[0] + (b[0] - a[0]) * e; want.y = a[1] + (b[1] - a[1]) * e; if (path.t >= path.secs) path = null; }
+    const px = at.x, py = at.y, k = 1 - Math.exp(-dt * 9); at.x += (want.x - at.x) * k; at.y += (want.y - at.y) * k;
+    moving += ((used ? Math.min(1, Math.hypot(at.x - px, at.y - py) / dt / 3) : 0) - moving) * Math.min(1, dt * (used ? 1.2 : 6));
+    list.forEach((b, i) => { b.group.visible = stage.sees(slotX(i), b.half); if (b.group.visible || i === idx) b.update(dt, { x: at.x - slotX(i), y: at.y, moving }, i === idx && settled); });
+    if (!played.has(idx) && list[idx].state().done) { played.add(idx); setHint(idx, true); }
+    stage.aim(at, list[idx].show);
+  }
+  function frame(now) { const ms = now - last; last = now; if (!document.hidden && !panelOpen()) { step(Math.min(.05, Math.max(.001, ms / 1000))); stage.render(time); stage.pace(ms); } requestAnimationFrame(frame); }
+  // Used by the automatic checks to run time forward without waiting.
+  window.__street = { run(s) { for (let i = 0; i < s * 60; i++) step(1 / 60); stage.render(time); }, aim(x, y) { aim({ x: slotX(idx) + x, y }); }, goTo, get state() { return { idx, id: ids[idx], camX: +camX.toFixed(2), level: stage.level, ...list[idx].state() }; } };
+  document.body.classList.add('ready'); if (location.search.includes('hold')) { step(.016); stage.render(time); } else requestAnimationFrame(t => { last = t; frame(t); });
+}

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Light &amp; Lense | Projection street</title>
+<meta name="claude:search" content="An interactive portfolio drawn as a 3D street at night. Each building is a creative technology project; the cursor or finger is a projector beam that plays with the building. Move along the street with arrows, scrolling or swiping. A full project list is always one tap away.">
+<meta name="description" content="A night street where every building is an interactive project by Light &amp; Lense: projection mapping, playable walls, real-time art and apps.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="vendor/three.module.min.js">
+</head><body>
+<header><b>Light &amp; Lense</b><nav><button id="sound" class="btn ghost" type="button" aria-pressed="false">Sound off</button><button id="all" class="btn" type="button">All projects</button></nav></header>
+<main>
+<canvas id="street" tabindex="0" role="img" aria-label="A street at night. Each building is a project. Press Enter to play the current building, or use the All projects list."></canvas>
+<div id="foot"><div id="words"><h1 id="title">Light &amp; Lense</h1><p id="hint" aria-live="polite">Loading the street.</p></div>
+<div id="go"><button id="prev" class="btn step" type="button" aria-label="Previous building"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><button id="open" class="btn main" type="button">Open project</button><button id="next" class="btn step" type="button" aria-label="Next building"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div></div>
+</main>
+<dialog id="panel" aria-labelledby="panel-title"><div id="panel-body"></div></dialog>
+<dialog id="list" aria-labelledby="list-title"><div class="in"><h2 id="list-title">All projects</h2><ul id="list-street"></ul><ul id="list-more"></ul><button class="btn" data-close type="button">Back to the street</button></div></dialog>
+<noscript><p class="nojs">This page needs JavaScript. <a href="https://portfolio.lightandlense.com/classic">See the projects here</a>.</p></noscript>
+<script type="module" src="main.js"></script>
+</body></html>
