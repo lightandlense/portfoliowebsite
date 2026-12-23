@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { PROJECTS } from '../os/data/projects';
 import { RESUME } from '../os/data/resume';
-import { BUILDINGS, DIRECTORY, PROJECT_IDS, projectUrl, siteUrl } from '../../public/street/data.js';
+import { BUILDINGS, DIRECTORY, GROUPS, PROJECT_IDS, projectUrl, siteUrl } from '../../public/street/data.js';
 import { slotX, slotFromHash, settle, nearest, makeWheel, SPACING } from '../../public/street/nav.js';
 
 const real = PROJECTS.map((p) => p.id), listed = [...PROJECT_IDS, ...DIRECTORY.filter((d) => !d.page).map((d) => d.id)];
@@ -59,6 +59,10 @@ describe('street buildings', () => {
     const go = (left, asked, turn) => { if (left.length === 1) { wins.add(left[0].title); most = Math.max(most, asked.length); return; } const s = signsFor(left, asked, turn); expect(s.length).toBeGreaterThan(0); s.forEach(a => { const n = narrow(left, a); expect(n.length).toBeGreaterThan(0); expect(n.length).toBeLessThan(left.length); go(n, [...asked, a], turn); }); };
     for (let t = 0; t < 10; t++) go(FILMS, [], t);
     expect([...wins].sort()).toEqual(FILMS.map(f => f.title).sort()); expect(most).toBeLessThanOrEqual(5); expect(ASKS.length).toBeGreaterThan(5);
+  });
+  it('every name is in exactly one group on the theatre sign, at most five to a group', () => {
+    expect(GROUPS.flatMap(g => g.ids).sort()).toEqual(DIRECTORY.map(d => d.id).sort());
+    GROUPS.forEach(g => expect(g.ids.length).toBeLessThanOrEqual(5));
   });
   it('every Tonightly film and every silent film has a scene', () => {
     const read = f => readFileSync(`public/street/buildings/${f}`, 'utf8');

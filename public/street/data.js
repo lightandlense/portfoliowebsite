@@ -20,7 +20,7 @@ export const BUILDINGS = [
   { id: 'vr-synesthesia', title: 'VR Synesthesia', img: 'img/vr.jpg', alt: 'Sarah reacting while wearing a VR headset',
     text: 'A headset experience that shows sound the way Sarah, who has synesthesia, sees it. Every shape and color comes from her answers.',
     idle: 'Tap the doors, the poster, the window or the roof vent.', play: 'Each sound looks the way Sarah described it. Tap them again.', still: 'What Sarah sees for a door knock and a clap. Motion is off because your device asks for less movement.' },
-  { id: 'directory', title: 'Everything else', idle: 'Fifteen names on the sign. Pick one to open it.', play: 'Fifteen names on the sign. Pick one to open it.' },
+  { id: 'directory', title: 'Everything else', idle: 'Pick a group on the sign, then a name to open it.', play: 'Pick a group on the sign, then a name to open it.' },
 ];
 export const PROJECT_IDS = BUILDINGS.map(b => b.id).filter(id => id !== 'directory');
 
@@ -41,6 +41,14 @@ export const DIRECTORY = [
   { id: 'about', page: true, title: 'About', text: 'Russell Klimas is the creative technologist behind Light & Lense, building interactive installations, projection-mapped experiences and real-time systems where the physical and digital meet.', more: { label: 'Read the resume', site: '/images/Russell Klimas - Creative Technology - Resume.pdf' } },
   { id: 'contact', page: true, title: 'Contact', text: 'Email lightandlense@gmail.com, or send a message on Instagram.', more: { label: 'Send an email', href: 'mailto:lightandlense@gmail.com' }, extra: { label: 'Instagram', href: 'https://www.instagram.com/lightnlense/' } },
   { id: 'resume', page: true, title: 'Resume', text: 'The creative technology resume, as a PDF.', more: { label: 'Open the resume', site: '/images/Russell Klimas - Creative Technology - Resume.pdf' } },
+];
+
+// The four choices on the sign, in order, with the names each one shows.
+export const GROUPS = [
+  { title: 'AI work', ids: ['conversational-avatar', 'ai-voice-assistant', 'ad-variants', 'ai-email-creative', 'ai-hair-extensions'] },
+  { title: 'Apps', ids: ['spoonable', 'callitin', 'mystify'] },
+  { title: 'Photo + video', ids: ['photography', 'reels', 'real-time-experiments', 'cookie-heist'] },
+  { title: 'About + contact', ids: ['about', 'contact', 'resume'] },
 ];
 
 const HOME = 'https://portfolio.lightandlense.com';
