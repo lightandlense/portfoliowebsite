@@ -24,12 +24,12 @@ export function create({ sound, still, sweep }) {
   const knobMat = new T.MeshStandardMaterial({ color: '#f4efe2', roughness: .5 }), face = { route: marker(COLORS.route, [...'1001011000101101']), bounce: marker(COLORS.bounce, [...'0110110101001010']) };
   const blocks = START.map(b => { const g = new T.Group(), side = new T.MeshStandardMaterial({ color: '#b98f5e', roughness: .95 }), front = new T.MeshStandardMaterial({ map: face[b.kind], roughness: .85, emissive: '#fff', emissiveMap: face[b.kind], emissiveIntensity: .35 }), m = new T.Mesh(new T.BoxGeometry(W, H, .42), [side, side, side, side, front, side]); m.position.z = .3; m.castShadow = true; g.add(m); const kn = maker(g); kn.box(.42, .06, .06, M.iron, W / 2 + .2, -.03, .3).castShadow = false; const ball = kn.add(new T.SphereGeometry(.17, 16, 12), knobMat, KNOB, 0, .34); ball.userData.live = true; group.add(g); return { ...b, g }; });
 
-  let on = false, ball = null, wait = .6, won = 0, first = false, grab = null, demo = 0, time = 0, puffs = [], squash = 0, bump = 0, touched = false, rolled = [];
+  let on = false, ball = null, wait = .6, won = 0, grab = null, demo = 0, time = 0, puffs = [], squash = 0, bump = 0, touched = false, acted = false, rolled = [];
   const reset = () => { START.forEach((s, i) => Object.assign(blocks[i], s)); won = 0; ball = null; wait = .5; demo = 0; rolled = []; };
   const near = p => { for (const b of blocks) if (Math.hypot(p.x - b.x - KNOB * Math.cos(b.a), p.y - b.y - KNOB * Math.sin(b.a)) < .55) return { b, turn: true }; for (const b of blocks) { const dx = p.x - b.x, dy = p.y - b.y, lx = dx * Math.cos(b.a) + dy * Math.sin(b.a), ly = -dx * Math.sin(b.a) + dy * Math.cos(b.a); if (Math.abs(lx) < W / 2 + .2 && Math.abs(ly) < H / 2 + .35) return { b, dx, dy }; } return null; };
   const TONE = { route: 2, bounce: 7, bumper: 5, spring: 4, ledge: 0, floor: 1 };
   const heard = e => { puffs.push({ ...e, t: 0 }); if (e.kind === 'spring') { squash = 1; sound.slide(170, 620, { len: .28, gain: .14 }); } else if (e.kind === 'route' || e.kind === 'bounce') { sound.hit({ freq: e.kind === 'bounce' ? 420 : 240, q: 2.5, gain: Math.min(.7, e.v * .1), len: .09 }); sound.note(SCALE[TONE[e.kind]], { gain: .16, len: .6 }); } else { if (e.kind === 'bumper') bump = 1; sound.note(SCALE[TONE[e.kind]] / 2, { gain: Math.min(.2, e.v * .04), len: .4 }); } };
-  const win = () => { won = .001; first = true; for (let i = 0; i < 6; i++) { sound.note(SCALE[i + 2], { delay: .25 + i * .22, gain: .24 }); } sound.hit({ freq: 180, q: .7, len: .9, gain: .3 }); };
+  const win = () => { won = .001; for (let i = 0; i < 6; i++) { sound.note(SCALE[i + 2], { delay: .25 + i * .22, gain: .24 }); } sound.hit({ freq: 180, q: .7, len: .9, gain: .3 }); };
 
   function draw() {
     wall.clear(); c.lineCap = c.lineJoin = 'round'; const run = still ? 0 : time;
@@ -48,11 +48,11 @@ export function create({ sound, still, sweep }) {
     if (ball && !ball.won) { rolled.forEach(([x, y], i) => disc(c, x, y, R * .55 * i / rolled.length, `rgba(255,120,90,${.28 * i / rolled.length})`)); sprite(c, 'red', ball.x, ball.y, R * 2.34, ball.spin); }
   }
   return {
-    group, half: 6.6, height: 12, picture: art.tex, again: { label: 'Reset', run: () => { reset(); touched = true; } }, get show() { return on ? .6 : 0; },
+    group, half: 6.6, height: 12, picture: art.tex, again: { label: 'Reset', run: () => { reset(); touched = acted = true; } }, get show() { return on ? .6 : 0; },
     enter() { on = true; }, leave() { on = false; grab = null; },
     pointer(type, p) {
       if (type === 'move') { if (grab) { const b = grab.b; if (grab.turn) b.a = Math.atan2(p.y - b.y, p.x - b.x); else { b.x = clamp(p.x - grab.dx, -5.2, 5); b.y = clamp(p.y - grab.dy, .9, 5); } return true; } return !!near(p); }
-      if (type === 'down') { grab = near(p); if (grab) { touched = true; demo = 0; if (won > 3) { won = 0; ball = null; wait = .3; } } }
+      if (type === 'down') { if (demo) reset(); grab = near(p); if (grab) { touched = acted = true; if (won > 3) { won = 0; ball = null; wait = .3; } } }
       if (type === 'up' || type === 'out') { if (grab) sound.hit({ freq: 300, q: 2, gain: .3, len: .07 }); grab = null; }
       if (type === 'tap') { const n = near(p); if (n) n.b.a -= Math.PI / 12; }
     },
@@ -61,7 +61,7 @@ export function create({ sound, still, sweep }) {
     update(dt, beam, current) {
       time += dt; if (current && !on) on = true; const live = current && on;
       if (demo) { demo += dt; blocks[1].a = lerp(START[1].a, SOLVED[1].a, ease((demo - 1.6) / 1.4)); if (demo > 13) reset(); }
-      if (live && !still) {
+      if (live && (!still || acted)) {
         if (ball) { step(ball, blocks, dt); ball.events.forEach(heard); rolled.push([ball.x, ball.y]); if (rolled.length > 16) rolled.shift(); if (ball.won) { if (!won) win(); ball = null; wait = 2.4; rolled = []; } else if (ball.age > 10 || ball.rest > .8) { ball = null; wait = .5; rolled = []; } }
         else if ((wait -= dt) < 0) { ball = drop(); sound.slide(300, 190, { len: .16, gain: .08 }); }
       }
@@ -69,9 +69,9 @@ export function create({ sound, still, sweep }) {
       for (const b of blocks) { b.g.position.set(b.x, b.y, grab && grab.b === b ? .22 : 0); b.g.rotation.z = b.a; }
       const open = ease((won - .1) / .9); shutter.position.y = open * 2.6; shutter.scale.y = 1 - open * .88; dockIn.color.set('#54371c').lerp(new T.Color('#ffc873'), Math.max(open, on ? .35 : 0));
       [0, 1, 2, 5, 4, 3].forEach((p, i) => panes[p].color.set('#1a222a').lerp(new T.Color(['#ffb95c', '#ffd98a', '#f58a4a'][i % 3]), won ? ease((won - .5 - i * .24) * 4) * (.88 + .12 * Math.sin(time * 2 + i)) : 0));
-      if (wall.tick(dt, group, live)) draw();
+      if (wall.tick(dt, group, live, !still || acted || !sheet.complete)) draw();
     },
-    state: () => ({ done: first && !demo, won: +won.toFixed(1), ball: ball && [+ball.x.toFixed(1), +ball.y.toFixed(1)], blocks: blocks.map(b => [b.x, b.y, +b.a.toFixed(2)]) }),
+    state: () => ({ done: won > 0 && !demo, won: +won.toFixed(1), ball: ball && [+ball.x.toFixed(1), +ball.y.toFixed(1)], blocks: blocks.map(b => [b.x, b.y, +b.a.toFixed(2)]) }),
   };
 }
 const DOCK = { x: 4.7 };

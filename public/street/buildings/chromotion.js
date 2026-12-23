@@ -37,14 +37,14 @@ export function create({ sound, still, sweep }) {
   k.box(11.6, .16, .8, M.wood, 0, 1.05, 1.15); k.box(11.6, .3, .1, M.wood, 0, 1.05, 1.52); bake(fixed);
   const crayons = CRAYONS.map((col, i) => { const g = new T.Group(), m = maker(g), wax = new T.MeshStandardMaterial({ color: col, roughness: .55, emissive: col, emissiveIntensity: .38 }), band = new T.MeshStandardMaterial({ color: '#16181c', roughness: .8 }); m.add(new T.CylinderGeometry(.24, .24, 1.05, 18), wax, 0, .52, 0); m.add(new T.ConeGeometry(.2, .42, 18), wax, 0, 1.26, 0); m.add(new T.CylinderGeometry(.245, .245, .07, 18), band, 0, .2, 0); m.add(new T.CylinderGeometry(.245, .245, .07, 18), band, 0, .9, 0); g.position.set(TRAY(i), 1.2, 1.2); g.traverse(o => { o.castShadow = false; }); group.add(g); return g; });
 
-  let on = false, pick = 2, color = {}, prog = {}, alive = 0, walk = -1, time = 0, first = false, auto = 0, step = 0, roar = 0;
+  let on = false, pick = 2, color = {}, prog = {}, alive = 0, walk = -1, time = 0, dirty = 0, auto = 0, step = 0, roar = 0;
   const trace = (g, pts) => { g.beginPath(); pts.forEach(p => g.lineTo(...p)); g.closePath(); }, shapes = r => r.many || [r.pts];
   const inPoly = (pts, p) => { trace(test, pts); return test.isPointInPath(p.x, p.y); };
   const dinoAt = p => { const x = (p.x - FEET[0]) / SIZE, y = (p.y - FEET[1]) / SIZE; const hit = [...DINO].reverse().find(d => inPoly(d.poly, { x, y })); if (hit) return partOf(hit.name); if (Math.abs(p.x - FEET[0]) > B.w / 2 || p.y < B.y || p.y > B.y + B.h) return null; let best = null, near = .14; for (const d of DINO) for (const [a, b] of d.poly) { const q = Math.hypot(a - x, b - y); if (q < near) { near = q; best = partOf(d.name); } } return best; }; // a near miss still counts
   const spot = p => { if (p.y < 2.75 && p.y > .85) { const i = Math.round((p.x + 4.8) / 1.6); if (i >= 0 && i < 7) return { crayon: i }; } if (p.x > A.x && p.x < A.x + A.w && p.y > A.y && p.y < A.y + A.h) return { region: [...REGIONS].reverse().find(r => shapes(r).some(s => inPoly(s, p)))?.name || 'sky' }; if (walk < 0) { const d = dinoAt(p); if (d) return { region: d }; } return null; };
   const paint = (name, col) => { color[name] = col; prog[name] = still ? 1 : 0; sound.hit({ freq: 2600, q: .8, len: .34, gain: .1 }); sound.note(SCALE[clamp(CRAYONS.indexOf(col), 0, 6)], { gain: .16 }); };
   const count = l => l.filter(n => color[n]).length, SKY = REGIONS.map(r => r.name), BEAST = Object.keys(PARTS);
-  const fresh = () => { color = {}; prog = {}; alive = 0; walk = -1; auto = 0; roar = 0; };
+  const fresh = () => { dirty = 1; color = {}; prog = {}; alive = 0; walk = -1; auto = 0; roar = 0; };
 
   // Crayon: a wash with uneven back-and-forth strokes on top, growing across the shape.
   function scribble(g, pts, col, u, seed, scale = 1) {
@@ -81,21 +81,21 @@ export function create({ sound, still, sweep }) {
     group, half: 7, height: 14, picture: art.tex, again: { label: 'New page', run: fresh }, get show() { return on ? 1.05 : 0; },
     enter() { on = true; }, leave() { on = false; },
     pointer(type, p) {
-      if (type === 'move') return !!spot(p); if (type !== 'tap') return; if (auto) fresh(); const q = spot(p); if (!q) return;
+      if (type === 'move') return !!spot(p); if (type !== 'tap') return; dirty = 1; if (auto) fresh(); const q = spot(p); if (!q) return;
       if (q.crayon !== undefined) { pick = q.crayon; sound.note(SCALE[pick], { gain: .14, len: .4 }); } else paint(q.region, CRAYONS[pick]);
     },
     demo() { if (Object.keys(color).length) return; auto = .001; step = 0; sweep([[-5, 6], [-3, 5], [-4, 3.5], [3, 5], [4.5, 5], [2, 4.5], [5, 9], [0, 11]], 14); },
-    finish() { auto = 0; const pal = { sky: 5, swirl: 4, swirl2: 6, moon: 2, stars: 1, hills: 3, village: 0, cypress: 3, body: 4, head: 1, legs: 6, tail: 2 }; for (const n in pal) if (!color[n]) paint(n, CRAYONS[pal[n]]); if (still) { for (const n in prog) prog[n] = 1; alive = 7; walk = LONG; first = true; } },
+    finish() { auto = 0; const pal = { sky: 5, swirl: 4, swirl2: 6, moon: 2, stars: 1, hills: 3, village: 0, cypress: 3, body: 4, head: 1, legs: 6, tail: 2 }; for (const n in pal) if (!color[n]) paint(n, CRAYONS[pal[n]]); if (still) { for (const n in prog) prog[n] = 1; alive = 7; walk = LONG; } },
     update(dt, beam, current) {
       time += dt; const live = current && on;
       if (auto && live) { auto += dt; const order = [['sky', 5], ['swirl', 4], ['moon', 2], ['stars', 1], ['hills', 6], ['village', 0], ['cypress', 3], ['body', 3], ['head', 1], ['legs', 2], ['tail', 4]]; while (step < order.length && auto > 1 + step * .5) { pick = order[step][1]; paint(order[step][0], CRAYONS[pick]); step++; } if (auto > 34) fresh(); }
       for (const n in prog) prog[n] = Math.min(1, prog[n] + dt * 1.5);
-      if (count(SKY) >= 5 && live) { if (!alive) { [0, 2, 4, 7].forEach((n, i) => sound.note(SCALE[n], { delay: .5 + i * .16, len: 2, gain: .2 })); first = true; } alive += dt; }
-      if (count(BEAST) === 4 && live && (walk >= 0 || prog.tail === 1 && prog.head === 1 && prog.body === 1 && prog.legs === 1)) { if (walk < 0) { walk = 0; first = true; } if (!still) { const w = walk; walk = Math.min(LONG, walk + dt * 1.55); if (Math.floor(w * 1.1) !== Math.floor(walk * 1.1)) sound.hit({ freq: 110, q: 1.4, len: .12, gain: .35 }); if (w < LONG && walk === LONG) { roar = 1.6; sound.slide(210, 90, { len: 1.1, gain: .22, type: 'sawtooth' }); } } }
+      if (count(SKY) >= 5 && live) { if (!alive) { [0, 2, 4, 7].forEach((n, i) => sound.note(SCALE[n], { delay: .5 + i * .16, len: 2, gain: .2 })); } alive = still ? 7 : alive + dt; }
+      if (count(BEAST) === 4 && live && (walk >= 0 || prog.tail === 1 && prog.head === 1 && prog.body === 1 && prog.legs === 1)) { if (walk < 0) walk = still ? LONG : 0; if (!still) { const w = walk; walk = Math.min(LONG, walk + dt * 1.55); if (Math.floor(w * 1.1) !== Math.floor(walk * 1.1)) sound.hit({ freq: 110, q: 1.4, len: .12, gain: .35 }); if (w < LONG && walk === LONG) { roar = 1.6; sound.slide(210, 90, { len: 1.1, gain: .22, type: 'sawtooth' }); } } }
       if (walk === LONG) roar = Math.max(0, roar - dt); if (alive > 0) for (const q of strokes) { q.t += dt * (still ? 0 : 1); const [u, v] = flow(q.x, q.y); if (!still) { q.x += u * dt * .8; q.y += v * dt * .8; } if (q.t > 3 || q.c === undefined) { if (q.c !== undefined) { q.t = 0; q.x = -6.5 + rnd() * 13; q.y = .9 + rnd() * 13; if (rnd() < .5) { q.x = A.x + rnd() * A.w; q.y = A.y + rnd() * A.h; } } q.c = tone(q.x, q.y, q.k); if (q.c) { const k2 = new T.Color(q.c), h = {}; k2.getHSL(h, T.SRGBColorSpace); q.shade = `hsl(${h.h * 360 + (q.k - .5) * 26} ${h.s * 100}% ${clamp(h.l * 100 + (rnd() - .4) * 34, 18, 82)}%)`; } } }
       crayons.forEach((g, i) => { g.position.y += ((i === pick ? 1.42 : 1.1) - g.position.y) * Math.min(1, dt * 9); });
-      if (wall.tick(dt, group, live)) draw();
+      dirty = Math.max(0, dirty - dt); if (wall.tick(dt, group, live, dirty > 0 || auto > 0 || Object.values(prog).some(q => q < 1) || (!still && (alive > 0 || (walk >= 0 && walk < LONG) || roar > 0)))) draw();
     },
-    state: () => ({ done: first && !auto, sky: count(SKY), beast: count(BEAST), alive: +alive.toFixed(1), walk: +walk.toFixed(1), end: walk >= LONG }),
+    state: () => ({ done: !auto && (alive > 0 || walk >= 0), sky: count(SKY), beast: count(BEAST), alive: +alive.toFixed(1), walk: +walk.toFixed(1), end: walk >= LONG }),
   };
 }

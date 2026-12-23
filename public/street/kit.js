@@ -54,7 +54,7 @@ export function maker(group) {
   return { add, box, plate };
 }
 export const M = {
-  stone: facade('#d8ccb4'), wood: facade('#5b4a3a'), glass: new T.MeshStandardMaterial({ color: '#141a20', roughness: .3 }), lamp: new T.MeshBasicMaterial({ color: '#c98a4a' }), iron: new T.MeshStandardMaterial({ color: '#3a4047', roughness: .6 }),
+  stone: facade('#d8ccb4'), wood: facade('#5b4a3a'), glass: new T.MeshStandardMaterial({ color: '#141a20', roughness: .3 }), lamp: new T.MeshBasicMaterial({ color: '#c98a4a' }), iron: new T.MeshStandardMaterial({ color: '#4b535c', roughness: .6 }),
 };
 
 // Joins all the parts of a group that share a material, so detail stays cheap on phones.
@@ -78,14 +78,14 @@ export const seeded = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9
 // A picture the size of the front wall. Draw in metres: x from the middle, y up from the ground.
 export function wallArt(ppm = 70) {
   const cv = document.createElement('canvas'); cv.width = (VIEW.x1 - VIEW.x0) * ppm; cv.height = (VIEW.y1 - VIEW.y0) * ppm; const c = cv.getContext('2d'), art = artState(cv); art.u.uHalf.value = 6.62;
-  const metres = k => k.setTransform(ppm, 0, 0, -ppm, -VIEW.x0 * ppm, VIEW.y1 * ppm); let odd = false;
+  const metres = k => k.setTransform(ppm, 0, 0, -ppm, -VIEW.x0 * ppm, VIEW.y1 * ppm); let odd = false, hold = 0, was = false;
   return {
     c, art, ppm, metres, tex: art.tex,
     layer() { const l = document.createElement('canvas'); l.width = cv.width; l.height = cv.height; const k = l.getContext('2d'); metres(k); return k; },
     stamp(k) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(k.canvas, 0, 0); c.restore(); },
     clear(k = c) { k.save(); k.setTransform(1, 0, 0, 1, 0, 0); if (k === c) { k.fillStyle = '#000'; k.fillRect(0, 0, cv.width, cv.height); } else k.clearRect(0, 0, cv.width, cv.height); k.restore(); metres(k); },
-    // Fades the picture up when the visitor arrives, and says if this frame should be redrawn (30 a second).
-    tick(dt, group, on) { const u = art.u; u.uX.value = group.position.x; u.uShow.value += ((on ? .75 : 0) - u.uShow.value) * Math.min(1, dt * 2.5); u.uFrom.value.set(0, 6); u.uR.value = on ? Math.min(26, u.uR.value + dt * 20) : Math.max(0, u.uR.value - dt * 16); odd = !odd; if (on && odd) { art.tex.needsUpdate = true; return true; } return false; },
+    // Fades the picture up when the visitor arrives, and says if this frame should be redrawn: 30 a second while busy, not at all when nothing changes.
+    tick(dt, group, on, busy = true) { if (on && !was) hold = 1.5; was = on; hold = busy ? Math.max(hold, .4) : hold - dt; const u = art.u; u.uX.value = group.position.x; u.uShow.value += ((on ? .75 : 0) - u.uShow.value) * Math.min(1, dt * 2.5); u.uFrom.value.set(0, 6); u.uR.value = on ? Math.min(26, u.uR.value + dt * 20) : Math.max(0, u.uR.value - dt * 16); odd = !odd; if (on && odd && hold > 0) { art.tex.needsUpdate = true; return true; } return false; },
   };
 }
 // Text and pictures inside a drawing where y points up.

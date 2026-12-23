@@ -20,12 +20,12 @@ export function create({ sound, still, sweep }) {
   const panel = (w, h, pw, ph, x, y, z) => { const cv = document.createElement('canvas'); cv.width = pw; cv.height = ph; const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; const mesh = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, color: '#e6ded0' })); mesh.position.set(x, y, z); group.add(mesh); return { g: cv.getContext('2d'), t, mesh, w: pw, h: ph }; };
   const board = panel(11.5, .95, 1380, 114, 0, 4.42, 2.23), signs = SIGN.x.map(x => panel(SIGN.w, SIGN.h, 444, 118, x * .985, SIGN.y + .06, 2.05)); { const m = maker(group), hang = new T.Group(); group.add(hang); const h = maker(hang); for (const x of SIGN.x) for (const s of [-1.5, 1.5]) h.box(.04, .4, .04, M.iron, x + s, 3.3, 2); bake(hang); }
 
-  let on = false, left = [...FILMS], asked = [], offer = [], dark = {}, film = null, play = 0, time = 0, first = false, auto = 0, line = '', from = '', goal = ASK, flip = 0, hover = -1, turn = 0, flash = [0, 0, 0], shown = -1;
+  let on = false, left = [...FILMS], asked = [], offer = [], dark = {}, film = null, play = 0, time = 0, auto = 0, line = '', from = '', goal = ASK, flip = 0, hover = -1, turn = 0, flash = [0, 0, 0], shown = -1;
   const drawSigns = () => signs.forEach((s, i) => { const { g, w, h } = s, a = offer[i]; s.mesh.visible = !!a; if (!a) return; g.fillStyle = hover === i ? '#fff3d2' : '#f1e2bd'; g.fillRect(0, 0, w, h); g.strokeStyle = '#6a2f3a'; g.lineWidth = 7; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = '#2a1418'; g.font = '760 49px Archivo, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(a.text, w / 2, h / 2 + 3, w - 40); s.t.needsUpdate = true; });
   const drawBoard = () => { const { g, w, h } = board; g.fillStyle = '#f7edd2'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d9c99f'; g.lineWidth = 2; for (const y of [18, h - 14]) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } g.fillStyle = '#1d1416'; g.font = '800 72px Archivo, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const n = line.length, step = Math.min(43, (w - 60) / n); [...line].forEach((ch, i) => g.fillText(ch, w / 2 + (i - (n - 1) / 2) * step, h / 2 + 6, step * 1.02)); board.t.needsUpdate = true; };
   const post = text => { from = line.padEnd(text.length).slice(0, Math.max(text.length, line.length)); goal = text; flip = still ? 99 : .001; if (still) { line = text; drawBoard(); } };
-  const reset = () => { turn++; left = [...FILMS]; asked = []; film = null; play = 0; auto = 0; post(ASK); offer = signsFor(left, [], turn); drawSigns(); };
-  const choose = i => { const a = offer[i]; if (!a || film) return; asked.push(a); left = narrow(left, a); flash[i] = 1; sound.hit({ freq: 900, q: 3, len: .05, gain: .4 }); post(a.text.toUpperCase()); offer = left.length > 1 ? signsFor(left, asked, turn) : []; setLater(); };
+  const reset = (next = true) => { if (next) turn++; left = [...FILMS]; asked = []; film = null; play = 0; auto = 0; post(ASK); offer = signsFor(left, [], turn); drawSigns(); };
+  const choose = a => { if (!a || film || later > 0) return; flash[Math.max(0, offer.indexOf(a))] = 1; asked.push(a); left = narrow(left, a); sound.hit({ freq: 900, q: 3, len: .05, gain: .4 }); post(a.text.toUpperCase()); offer = left.length > 1 ? signsFor(left, asked, turn) : []; setLater(); };
   let later = 0; const setLater = () => { later = still ? .001 : .55; if (still) { drawSigns(); later = 0; } if (left.length === 1 || !offer.length) { film = left[0]; play = 0; left = [film]; } };
   line = ASK; drawBoard(); offer = signsFor(left); drawSigns();
   const spot = p => p && p.y > SIGN.y - .75 && p.y < SIGN.y + .75 ? SIGN.x.findIndex((x, i) => offer[i] && Math.abs(p.x - x * 1.05) < 1.95) : -1;
@@ -40,21 +40,21 @@ export function create({ sound, still, sweep }) {
   return {
     group, half: 6.7, height: 14.4, picture: art.tex, again: { label: 'Ask again', run: () => { reset(); } }, get show() { return on ? 1.38 : 0; },
     enter() { on = true; }, leave() { on = false; hover = -1; },
-    pointer(type, p) { const i = type === 'out' ? -1 : spot(p); if (type === 'move' && i !== hover) { hover = i; drawSigns(); } if (type === 'out' && hover >= 0) { hover = -1; drawSigns(); } if (type === 'tap' && i >= 0) { if (auto) auto = 0; choose(i); } return i >= 0; },
+    pointer(type, p) { const i = type === 'out' ? -1 : spot(p); if (type === 'move' && i !== hover) { hover = i; drawSigns(); } if (type === 'out' && hover >= 0) { hover = -1; drawSigns(); } if (type === 'tap') { const a = i >= 0 && offer[i]; if (auto) { const film0 = film; reset(false); later = 0; if (!film0 && a) choose(a); } else choose(a); } return i >= 0; },
     demo() { if (asked.length || film) return; auto = .001; sweep([[-4, 3], [-4, 3], [0, 3], [0, 8]], 7); },
-    finish() { auto = 0; if (!film) { while (!film) choose(0); } first = true; if (still) { post('NOW SHOWING'); play = 9; for (const f of FILMS) dark[f.title] = 1; } },
+    finish() { auto = 0; if (!film) { later = 0; while (!film) { choose(offer[0]); later = 0; } drawSigns(); } if (still) { post('NOW SHOWING'); play = 9; for (const f of FILMS) dark[f.title] = 1; } },
     update(dt, beam, current) {
       time += dt; const live = current && on;
-      if (auto && live) { const a = auto; auto += dt; for (const at of [1.4, 3.4, 5.4, 7.4]) if (a < at && auto >= at && !film) choose(0); if (auto > 24) reset(); }
+      if (auto && live) { const a = auto; auto += dt; for (const at of [1.4, 3.4, 5.4, 7.4]) if (a < at && auto >= at && !film) choose(offer[0]); if (auto > 19) reset(false); }
       if (flip && flip < 90) { flip += dt; const n = Math.max(from.length, goal.length), done = flip * 26; line = Array.from({ length: n }, (_, i) => i < done - 7 ? goal[i] || ' ' : i < done ? GLYPHS[(i * 7 + Math.floor(flip * 30)) % 36] : from[i] || ' ').join(''); if (done - 7 > n) { line = goal; flip = 0; } drawBoard(); if (live && Math.floor(flip * 14) !== Math.floor((flip - dt) * 14)) sound.hit({ freq: 2200, q: 2, len: .025, gain: .12 }); }
       if (later) { later -= dt; if (later <= 0) { later = 0; drawSigns(); } } const step = Math.floor(time * 5); let gone = 0;
       for (const f of FILMS) { const want = left.includes(f) ? 0 : 1, d = dark[f.title] || 0; if (want && d === 0 && live) { if (gone++ === 0 && time > shown) { dark[f.title] = .01; shown = time + .16; sound.note(SCALE[2] / 2, { gain: .1, len: .25 }); } } else dark[f.title] = clamp(d + (want ? (d > 0 ? dt * 3 : 0) : -dt * 3)); }
-      if (film && live) { const p = play; play += dt; if (p < 1.4 && play >= 1.4) { post('NOW SHOWING'); [0, 2, 4, 7].forEach((n, i) => sound.note(SCALE[n], { delay: i * .13, gain: .24, len: 1.8 })); first = true; } }
+      if (film && live) { const p = play; play += dt; if (p < 1.4 && play >= 1.4) { post('NOW SHOWING'); [0, 2, 4, 7].forEach((n, i) => sound.note(SCALE[n], { delay: i * .13, gain: .24, len: 1.8 })); } }
       const open = film ? ease((play - 1.2) / 1) : 0; leaves.forEach((l, i) => { l.rotation.y = (i ? 1 : -1) * open * 1.25; }); inner.color.set('#5d3a22').lerp(new T.Color('#ffd592'), open); spill.material.opacity = open * .55;
       if (on) { for (let i = 0; i < 62; i++) bulbs.setColorAt(i, BULB[still ? 1 : (i + step) % 3 ? 1 : 0]); bulbs.instanceColor.needsUpdate = true; } signs.forEach((s, i) => { flash[i] = Math.max(0, flash[i] - dt * 3); s.mesh.scale.setScalar(1 - .06 * flash[i]); });
-      if (wall.tick(dt, group, live)) draw();
+      const fading = FILMS.some(f => { const d = dark[f.title] || 0; return left.includes(f) ? d > 0 : d < 1; }); if (wall.tick(dt, group, live, still ? fading || (film && play < 4) : fading || !!film)) draw();
     },
-    state: () => ({ done: first && !auto, left: left.length, film: film && film.title, signs: offer.map(o => o.text), play: +play.toFixed(1) }),
+    state: () => ({ done: !!film && play > 1.4 && !auto, left: left.length, film: film && film.title, signs: offer.map(o => o.text), play: +play.toFixed(1) }),
   };
 }
 const BULB = [new T.Color('#ffe6ad'), new T.Color('#a8672c')];

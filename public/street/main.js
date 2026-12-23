@@ -12,21 +12,23 @@ try { stage = (await import('./stage.js')).createStage(canvas, n); } catch (e) {
 if (stage) try { await run(); } catch (e) { console.warn('The street could not start, showing the list instead.', e); stage = null; window.__street = null; document.body.classList.remove('ready'); document.body.classList.add('flat'); buildList(null); if (!$('list').open) $('list').show(); }
 
 async function run() {
-  let camX = slotX(idx), camV = 0, drag = 0, road = null, press = null, used = false, idle = 0, demoed = new Set(), played = new Set(), path = null, time = 0, moving = 0, last = performance.now();
+  let camX = slotX(idx), camV = 0, drag = 0, road = null, press = null, used = false, idle = 0, demoed = new Set(), shown = null, path = null, time = 0, moving = 0, last = performance.now();
   const at = { x: camX - 11, y: 4 }, want = { ...at };
   const sweep = (pts, secs) => { path = { pts: [[want.x - slotX(idx), want.y], ...pts], t: 0, secs, slot: idx }; };
   const ctx = i => ({ id: ids[i], sound, still, sweep, openEntry: openPanel, openList });
   const load = { 'urban-projection': 'urban', 'gizmo-factory': 'gizmo', 'vr-synesthesia': 'vr' };
   const mods = await Promise.all(BUILDINGS.map(b => import(`./buildings/${load[b.id] || b.id}.js`)));
-  list = mods.map((m, i) => { const b = m.create(ctx(i)); b.group.position.x = slotX(i); stage.scene.add(b.group); return b; });
+  list = mods.map(() => null); // built when the visitor gets close
+  const build = i => { if (!list[i]) { const b = list[i] = mods[i].create(ctx(i)); b.group.position.x = slotX(i); stage.scene.add(b.group); } return list[i]; };
+  build(idx); const rest = () => { list[idx].finish(); }; // with reduced motion a building opens in its finished state
   const local = p => ({ x: p.x - slotX(idx), y: p.y });
 
   goTo = (i, hash = true) => {
-    i = clampSlot(i, n); if (i !== idx) { list[idx].pointer('out'); list[idx].leave(); idx = i; list[idx].enter(); idle = 0; path = null; used = false; }
-    setBuilding(idx, played.has(idx)); setAgain(list[idx]); if (hash) try { history.replaceState(null, '', `#${ids[idx]}`); } catch { /* some viewers refuse this; the street still works */ }
-    if (still) { camX = slotX(idx); camV = 0; want.x = at.x = camX; want.y = at.y = 8; if (ids[idx] !== 'directory') list[idx].finish(); }
+    i = clampSlot(i, n); const moved = i !== idx; if (moved) { list[idx].pointer('out'); list[idx].leave(); sound.hush(); idx = i; build(idx).enter(); idle = 0; path = null; used = false; }
+    shown = !!list[idx].state().done; setBuilding(idx, shown); setAgain(list[idx]); if (hash) try { history.replaceState(null, '', `#${ids[idx]}`); } catch { /* some viewers refuse this; the street still works */ }
+    if (still && moved) { camX = slotX(idx); camV = 0; want.x = at.x = camX; want.y = at.y = 8; if (ids[idx] !== 'directory') rest(); }
   };
-  buildList(goTo); list[idx].enter(); setBuilding(idx, false); setAgain(list[idx]);
+  buildList(goTo); list[idx].enter(); setBuilding(idx, false); setAgain(list[idx]); if (still && ids[idx] !== 'directory') rest();
   addEventListener('hashchange', () => { const i = slotFromHash(location.hash, ids); if (i !== idx) goTo(i, false); });
 
   /* controls */
@@ -52,7 +54,7 @@ async function run() {
   const release = (e, cancelled) => {
     if (road && e.pointerId === road.id) { const to = cancelled ? idx : settle(idx, drag, e.timeStamp - road.t > 90 ? 0 : road.v, n); camX = Math.min(slotX(n - 1) + 6, Math.max(-6, camX + drag)); drag = 0; road = null; if (!panelOpen()) goTo(to); return; }
     if (!press || e.pointerId !== press.id) return; const p = stage.toWall(e.clientX, e.clientY), tap = !cancelled && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 10 && e.timeStamp - press.t < 600; press = null; if (!p) return;
-    list[idx].pointer('up', local(p)); if (tap) list[idx].pointer('tap', local(p)); if (e.pointerType !== 'mouse') list[idx].pointer('out');
+    list[idx].pointer(cancelled ? 'out' : 'up', local(p)); if (tap) list[idx].pointer('tap', local(p)); if (e.pointerType !== 'mouse') list[idx].pointer('out');
   };
   canvas.addEventListener('pointerup', e => release(e, false)); canvas.addEventListener('pointercancel', e => release(e, true)); canvas.addEventListener('lostpointercapture', e => release(e, true)); canvas.addEventListener('pointerleave', () => { if (!press) list[idx].pointer('out'); });
 
@@ -64,8 +66,9 @@ async function run() {
     if (path && path.slot === idx) { path.t += dt; const k = Math.min(1, path.t / path.secs) * (path.pts.length - 1), i = Math.min(path.pts.length - 2, Math.floor(k)), f = k - i, e = f * f * (3 - 2 * f), [a, b] = [path.pts[i], path.pts[i + 1]]; want.x = goal + a[0] + (b[0] - a[0]) * e; want.y = a[1] + (b[1] - a[1]) * e; if (path.t >= path.secs) path = null; }
     const px = at.x, py = at.y, k = 1 - Math.exp(-dt * 9); at.x += (want.x - at.x) * k; at.y += (want.y - at.y) * k;
     moving += ((used ? Math.min(1, Math.hypot(at.x - px, at.y - py) / dt / 3) : 0) - moving) * Math.min(1, dt * (used ? 1.2 : 6));
-    list.forEach((b, i) => { b.group.visible = stage.sees(slotX(i), b.half); if (b.group.visible || i === idx) b.update(dt, { x: at.x - slotX(i), y: at.y, moving }, i === idx && settled); });
-    if (!played.has(idx) && list[idx].state().done) { played.add(idx); setHint(idx, true); }
+    if (settled) { const near = [idx + 1, idx - 1].find(i => i >= 0 && i < n && !list[i]); if (near !== undefined) build(near); }
+    list.forEach((b, i) => { if (!b) { if (stage.sees(slotX(i), 7)) build(i); return; } b.group.visible = stage.sees(slotX(i), b.half); if (b.group.visible || i === idx) b.update(dt, { x: at.x - slotX(i), y: at.y, moving }, i === idx && settled); });
+    const done = !!list[idx].state().done; if (done !== shown) { shown = done; setHint(idx, done); }
     stage.aim(at, list[idx].show, list[idx].picture);
   }
   addEventListener('resize', () => { if (panelOpen()) stage.render(time); });

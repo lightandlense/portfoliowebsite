@@ -14,7 +14,7 @@ export const BUILDINGS = [
     more: { label: 'Color the Collection', id: 'color-the-collection' },
     idle: 'Pick a crayon, then tap the painting or the dinosaur to color it.', play: 'It moves in your colors. Color more, or start a new page.', still: 'Both pages colored in. Motion is off because your device asks for less movement.' },
   { id: 'tonightly', title: 'Tonightly', img: 'img/tonightly.jpg', alt: 'The Tonightly TV browse screen',
-    text: 'A TV app that helps you decide what to watch. You ask in plain words, and it can only suggest titles it has looked up.',
+    text: 'A TV app that helps you decide what to watch. You ask its AI assistant in plain words, and it can only suggest titles it has looked up. The nine films on this building are invented.',
     more: { label: 'Try the live app', href: 'https://tonightly.lightandlense.com' },
     idle: 'What should we watch? Tap a sign above the doors.', play: 'Now showing. Ask again for a different film.', still: 'Now showing. Motion is off because your device asks for less movement.' },
   { id: 'vr-synesthesia', title: 'VR Synesthesia', img: 'img/vr.jpg', alt: 'Sarah reacting while wearing a VR headset',
