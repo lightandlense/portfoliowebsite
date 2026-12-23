@@ -80,4 +80,4 @@ export function shoot(gl, film, t, rt, aspect, back = 1, up = 0) {
   scene.add(rig.g); uRim.value.copy(tint.set(S.edge)); cam.aspect = aspect; cam.fov = 2 * Math.atan(Math.tan(Math.PI / 180 * 16) * back) * 180 / Math.PI; cam.updateProjectionMatrix(); cam.projectionMatrix.elements[9] -= up; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
   const old = gl.getRenderTarget(); gl.shadowMap.needsUpdate = true; gl.setRenderTarget(rt); gl.render(scene, cam); gl.setRenderTarget(old);
 }
-export const target = (w, h, samples = 4) => new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples });
+export const target = (w, h, samples = 4) => new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples, depthBuffer: samples > 0 }); // samples 0 is for flat copies: no depth, a fraction of the memory

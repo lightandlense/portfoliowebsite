@@ -47,7 +47,7 @@ gl_FragColor=vec4(pow(.1*step(.02,c.r)*step(t.b,.5)+.9*c,vec3(1.9)),1.);}`);
     DIRECTORY.forEach((d, i) => { const q = cell(i), w = d.title.split(' '); c.font = `400 ${size * s}px Limelight, Georgia, serif`; let rows = [d.title]; if (c.measureText(d.title).width > max) { let cut = 1, best = 1e9; for (let j = 1; j < w.length; j++) { const v = Math.max(c.measureText(w.slice(0, j).join(' ')).width, c.measureText(w.slice(j).join(' ')).width); if (v < best) { best = v; cut = j; } } rows = [w.slice(0, cut).join(' '), w.slice(cut).join(' ')]; } rows.forEach((r, j) => c.fillText(r, X(q.x), Yp(q.y + .17 + (rows.length - 1 - j) * size * .98), max)); });
     c.globalCompositeOperation = 'source-over'; ink.needsUpdate = true; const b = bcv.getContext('2d'); b.fillStyle = '#eeeae0'; b.fillRect(0, 0, 1080, 60); b.fillStyle = '#141414'; b.font = '400 50px Limelight, Georgia, serif'; b.textAlign = 'center'; b.textBaseline = 'middle'; b.fillText('SILENT FILMS   ·   PICK ONE', 540, 33, 1040); bt.needsUpdate = true;
   }
-  letter(); document.fonts?.load('400 40px Limelight').then(letter, () => {});
+  letter(); document.fonts?.load('400 40px Limelight').then(() => { letter(); redo = 2; }, () => {});
 
   const lit = DIRECTORY.map(() => still ? 1 : 0), ready = DIRECTORY.map(() => false); let hover = -1, near = 0, next = 0, time = 0, t = still ? 9 : -1, on = false, stepAt = 0, redo = 2, rung = 0;
   const film = (i, at) => { shoot(gl, films[i], at, shot, CELL[0] / CELL[1], 1.28, .26); const old = gl.getRenderTarget(), auto = gl.autoClear; gl.autoClear = false; sheet.viewport.set(i % COLS * CELL[0], (ROWS - 1 - Math.floor(i / COLS)) * CELL[1], ...CELL); gl.setRenderTarget(sheet); gl.render(copy.s, flatCam); gl.setRenderTarget(old); gl.autoClear = auto; ready[i] = true; };
@@ -58,13 +58,13 @@ gl_FragColor=vec4(pow(.1*step(.02,c.r)*step(t.b,.5)+.9*c,vec3(1.9)),1.);}`);
   const one = target(480, 300); let solo = null; const reel = i => canvas => {
     solo ??= pass({ m: { value: one.texture }, f: { value: 0 }, id: { value: 0 } }, `varying vec2 u;uniform sampler2D m;uniform float f,id;${OLD}void main(){gl_FragColor=vec4(old(m,u,vec4(0.,0.,1.,1.),id,f,vec2(480.,300.)),1.);}`);
     const rt = new T.WebGLRenderTarget(480, 300), px = new Uint8Array(480 * 300 * 4), c = canvas.getContext('2d'), img = c.createImageData(480, 300); let n = 0, stop = false;
-    const show = () => { shoot(gl, films[i], still ? STILL : .4 + n / 14, one, 1.6); solo.u.f.value = n % 997; solo.u.id.value = i; const old = gl.getRenderTarget(); gl.setRenderTarget(rt); gl.render(solo.s, flatCam); gl.setRenderTarget(old); gl.readRenderTargetPixels(rt, 0, 0, 480, 300, px); for (let y = 0; y < 300; y++) img.data.set(px.subarray((299 - y) * 1920, (300 - y) * 1920), y * 1920); c.putImageData(img, 0, 0); n++; };
+    const show = () => { if (gl.getContext().isContextLost()) return; shoot(gl, films[i], still ? STILL : .4 + n / 14, one, 1.6); solo.u.f.value = n % 997; solo.u.id.value = i; const old = gl.getRenderTarget(); gl.setRenderTarget(rt); gl.render(solo.s, flatCam); gl.setRenderTarget(old); gl.readRenderTargetPixels(rt, 0, 0, 480, 300, px); for (let y = 0; y < 300; y++) img.data.set(px.subarray((299 - y) * 1920, (300 - y) * 1920), y * 1920); c.putImageData(img, 0, 0); n++; };
     show(); const timer = still ? 0 : setInterval(() => { if (!document.hidden && !stop) show(); }, 1000 / 14); return () => { stop = true; clearInterval(timer); rt.dispose(); };
   };
   return {
     group, warm, half: 6.6, height: 14.6, picture: out.texture, get show() { return on ? 1.3 : 0; },
     enter() { on = true; if (t < 0) t = 0; }, leave() { on = false; hover = -1; },
-    pointer(type, p) { const i = type === 'out' ? -1 : at(p); if (i !== hover) { hover = i; if (i >= 0) sound.note(SCALE[i % 10], { gain: .1, len: .4 }); } if (type === 'tap' && i >= 0) { sound.hit({ freq: 1500, q: 2, len: .05, gain: .3 }); setTimeout(openEntry, 80, { ...DIRECTORY[i], reel: reel(i) }); } return i >= 0; },
+    pointer(type, p) { const i = type === 'out' ? -1 : at(p); if (i !== hover) { hover = i; redo = Math.max(redo, 1); if (i >= 0) sound.note(SCALE[i % 10], { gain: .1, len: .4 }); } if (type === 'tap' && i >= 0) { sound.hit({ freq: 1500, q: 2, len: .05, gain: .3 }); setTimeout(openEntry, 80, { ...DIRECTORY[i], reel: reel(i) }); } return i >= 0; },
     demo() { sweep([[-3, 12], [3, 9], [0, 7]], 6); }, finish() { openList(); },
     update(dt, beam, current) {
       const live = on && current; reveal(art.u, dt, group, on); near += ((hover >= 0 ? 1 : 0) - near) * Math.min(1, dt * 10); if (hover >= 0) print.u.hov.value = hover; print.u.any.value = near; if (!still) reelSign.rotation.z -= dt * .5;
