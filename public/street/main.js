@@ -34,7 +34,7 @@ async function run() {
   /* controls */
   $('prev').onclick = () => goTo(idx - 1); $('next').onclick = () => goTo(idx + 1);
   $('open').onclick = () => ids[idx] === 'directory' ? openList() : openPanel(BUILDINGS[idx]);
-  $('sound').onclick = () => { const on = sound.toggle(); $('sound').textContent = on ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', on); };
+  $('sound').onclick = () => { const on = sound.toggle(); $('sound').textContent = on ? 'Mute' : 'Unmute'; $('sound').setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on'); };
   const wheel = makeWheel(); addEventListener('wheel', e => { if (panelOpen() || e.ctrlKey) return; e.preventDefault(); const s = wheel(Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, e.timeStamp); if (s) goTo(idx + s); }, { passive: false });
   addEventListener('keydown', e => { if (panelOpen() || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') goTo(idx + 1); else if (e.key === 'ArrowLeft') goTo(idx - 1); else if (e.target === canvas && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); used = true; path = null; want.x = slotX(idx); want.y = 8; list[idx].finish(); } });
 

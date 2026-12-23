@@ -20,7 +20,8 @@ export function create({ sound, still, sweep }) {
   const inside = k.box(2.9, 2.8, .05, dockIn, DOOR.x, 1.4, .015); inside.userData.live = true;
   k.add(new T.CylinderGeometry(.16, .16, 5.2, 12), steel, 6.2, 11 - 2.3, .3); k.add(new T.CylinderGeometry(.16, .16, 1.4, 12), steel, -6.25, 8.2, .25);
   bake(fixed);
-  const shutter = new T.Group(); group.add(shutter); { const s = maker(shutter), m = facade('#6a757d'); for (let i = 0; i < 9; i++) s.box(2.9, .28, .08, m, DOOR.x, 1.42 + i * .31, .08); bake(shutter); }
+  /* roll-up door: slats slide up behind the housing and wind onto the roll inside it */
+  const TOP = 4.17, slats = []; { const g = maker(group), m = facade('#6a757d'), bar = facade('#4d565d'); for (let i = 0; i < 10; i++) { const o = g.box(2.9, .27, .08, i ? m : bar, DOOR.x, 0, .08); o.userData.y = 1.545 + i * .29; slats.push(o); } g.box(3.3, .44, .5, steel, DOOR.x, TOP, .2); g.box(3.4, .07, .56, M.iron, DOOR.x, TOP + .42, .2); }
   const knobMat = new T.MeshStandardMaterial({ color: '#f4efe2', roughness: .5 }), face = { route: marker(COLORS.route, [...'1001011000101101']), bounce: marker(COLORS.bounce, [...'0110110101001010']) };
   const blocks = START.map(b => { const g = new T.Group(), side = new T.MeshStandardMaterial({ color: '#b98f5e', roughness: .95 }), front = new T.MeshStandardMaterial({ map: face[b.kind], roughness: .85, emissive: '#fff', emissiveMap: face[b.kind], emissiveIntensity: .35 }), m = new T.Mesh(new T.BoxGeometry(W, H, .42), [side, side, side, side, front, side]); m.position.z = .3; m.castShadow = true; g.add(m); const kn = maker(g); kn.box(.42, .06, .06, M.iron, W / 2 + .2, -.03, .3).castShadow = false; const ball = kn.add(new T.SphereGeometry(.17, 16, 12), knobMat, KNOB, 0, .34); ball.userData.live = true; group.add(g); return { ...b, g }; });
 
@@ -29,7 +30,7 @@ export function create({ sound, still, sweep }) {
   const near = p => { for (const b of blocks) if (Math.hypot(p.x - b.x - KNOB * Math.cos(b.a), p.y - b.y - KNOB * Math.sin(b.a)) < .55) return { b, turn: true }; for (const b of blocks) { const dx = p.x - b.x, dy = p.y - b.y, lx = dx * Math.cos(b.a) + dy * Math.sin(b.a), ly = -dx * Math.sin(b.a) + dy * Math.cos(b.a); if (Math.abs(lx) < W / 2 + .2 && Math.abs(ly) < H / 2 + .35) return { b, dx, dy }; } return null; };
   const TONE = { route: 2, bounce: 7, bumper: 5, spring: 4, ledge: 0, floor: 1 };
   const heard = e => { puffs.push({ ...e, t: 0 }); if (e.kind === 'spring') { squash = 1; sound.slide(170, 620, { len: .28, gain: .14 }); } else if (e.kind === 'route' || e.kind === 'bounce') { sound.hit({ freq: e.kind === 'bounce' ? 420 : 240, q: 2.5, gain: Math.min(.7, e.v * .1), len: .09 }); sound.note(SCALE[TONE[e.kind]], { gain: .16, len: .6 }); } else { if (e.kind === 'bumper') bump = 1; sound.note(SCALE[TONE[e.kind]] / 2, { gain: Math.min(.2, e.v * .04), len: .4 }); } };
-  const win = () => { won = .001; for (let i = 0; i < 6; i++) { sound.note(SCALE[i + 2], { delay: .25 + i * .22, gain: .24 }); } sound.hit({ freq: 180, q: .7, len: .9, gain: .3 }); };
+  const win = () => { won = .001; for (let i = 0; i < 6; i++) { sound.note(SCALE[i + 2], { delay: .25 + i * .22, gain: .24 }); } for (let i = 0; i < 12; i++) sound.hit({ freq: 520 + (i % 3) * 90, q: 2, len: .06, gain: .22, delay: .15 + i * .11 }); };
 
   function draw() {
     wall.clear(); c.lineCap = c.lineJoin = 'round'; const run = still ? 0 : time;
@@ -37,7 +38,7 @@ export function create({ sound, still, sweep }) {
     c.strokeStyle = '#ffcf7a'; c.lineWidth = .05; c.strokeRect(BELT.x0, .02, BELT.x1 - BELT.x0 - .02, .32); for (let i = 0; i < 12; i++) { const u = 1 - ((i / 12 + run * .06) % 1), x = BELT.x0 + .2 + u * 7; path(c, [[x + .1, .08], [x, .18], [x + .1, .28]]); c.stroke(); }
     sprite(c, ['spring', 'spring1', 'spring2', 'spring3'][Math.min(3, Math.ceil(squash * 3))], SPRING.x, .48, 1.95); sprite(c, bump > .1 ? 'bumpOn' : 'bump', BUMPER.x, BUMPER.y, (BUMPER.r * 2 + .06) * (1 + .12 * bump));
     sprite(c, 'pipe', CHUTE.x, 8.25, 1.35, Math.PI);
-    if (!won) { /* goal marks around the door */ c.strokeStyle = '#f6d64a'; c.lineWidth = .07; c.setLineDash([.3, .2]); c.lineDashOffset = -run * .5; c.strokeRect(DOOR.x - 1.72, 1.5, 3.44, 3); c.setLineDash([]); say(c, 'BALL IN HERE', DOOR.x, 4.78, .34, '#f6d64a', { weight: 800 }); }
+    if (!won) { /* goal marks around the door */ c.strokeStyle = '#f6d64a'; c.lineWidth = .07; c.setLineDash([.3, .2]); c.lineDashOffset = -run * .5; c.strokeRect(DOOR.x - 1.72, 1.5, 3.44, 3); c.setLineDash([]); say(c, 'BALL IN HERE', DOOR.x, 4.92, .34, '#f6d64a', { weight: 800 }); }
     /* turning guide on the yellow block until someone moves it */
     if (!touched && !won) { const b = blocks[1], a = b.a, s = .5 + .5 * Math.sin(run * 3); c.strokeStyle = `rgba(255,244,214,${.4 + .5 * s})`; c.lineWidth = .07; c.beginPath(); c.arc(b.x, b.y, KNOB, a - .15, a - .75, true); c.stroke(); const e = a - .75, X = b.x + KNOB * Math.cos(e), Y = b.y + KNOB * Math.sin(e); c.beginPath(); c.moveTo(X + .2 * Math.cos(e + 2.4 - .4), Y + .2 * Math.sin(e + 2.4 - .4) + .12); c.lineTo(X, Y); c.lineTo(X + .24 * Math.cos(e), Y + .24 * Math.sin(e) + .06); c.stroke(); }
     if (won) { // the line across the factory starts and carries balls to the door
@@ -67,7 +68,7 @@ export function create({ sound, still, sweep }) {
       }
       if (won) won += dt; squash = Math.max(0, squash - dt * 5); bump = Math.max(0, bump - dt * 4); puffs.forEach(p => { p.t += dt; }); puffs = puffs.filter(p => p.t < .4);
       for (const b of blocks) { b.g.position.set(b.x, b.y, grab && grab.b === b ? .22 : 0); b.g.rotation.z = b.a; }
-      const open = ease((won - .1) / .9); shutter.position.y = open * 2.6; shutter.scale.y = 1 - open * .88; dockIn.color.set('#54371c').lerp(new T.Color('#ffc873'), Math.max(open, on ? .35 : 0));
+      const open = ease((won - .1) / 1.5); slats.forEach(o => { o.position.y = o.userData.y + open * 2.72; o.visible = o.position.y < TOP + .24; }); dockIn.color.set('#54371c').lerp(new T.Color('#ffc873'), Math.max(open, on ? .35 : 0));
       [0, 1, 2, 5, 4, 3].forEach((p, i) => panes[p].color.set('#1a222a').lerp(new T.Color(['#ffb95c', '#ffd98a', '#f58a4a'][i % 3]), won ? ease((won - .5 - i * .24) * 4) * (.88 + .12 * Math.sin(time * 2 + i)) : 0));
       if (wall.tick(dt, group, live, !still || acted || !sheet.complete)) draw();
     },

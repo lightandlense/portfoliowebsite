@@ -43,7 +43,7 @@ export function create({ sound, still, sweep }) {
   };
   const NOISE = {
     knock() { for (let i = 0; i < 4; i++) { sound.hit({ freq: 190, q: 3, len: .11, gain: .9, delay: i * .24 }); sound.hit({ freq: 700, q: 2, len: .04, gain: .3, delay: i * .24 }); } }, clap() { for (const d of [0, .012, .026]) sound.hit({ freq: 1500, q: .7, len: .11, gain: .55, delay: d }); },
-    whistle() { sound.slide(900, 1900, { len: 1.7, gain: .1 }); }, chatter() { for (let i = 0; i < 46; i++) sound.hit({ freq: 300 + rnd() * 1300, q: 5, len: .07 + rnd() * .12, gain: .06 + .12 * i / 46, delay: rnd() * .2 + i * .075 }); },
+    whistle() { sound.slide(900, 1900, { len: 1.7, gain: .16 }); }, chatter() { for (let i = 0; i < 46; i++) sound.hit({ freq: 300 + rnd() * 1300, q: 5, len: .07 + rnd() * .12, gain: .3 + .4 * i / 46, delay: rnd() * .2 + i * .075 }); },
   };
   const play = (id, quiet) => { const again = plays.some(p => p.id === id && p.t < LEN[id] * .7); plays = still ? [] : plays.filter(p => p.id !== id); plays.push({ id, t: still ? LEN[id] * .5 : 0, len: LEN[id] }); kicks[id] = 1; caption = { text: SPOTS[id].name, t: 0 }; if (!again || id !== 'chatter') NOISE[id](); if (!quiet) tried.add(id); if (tried.size === 4 && !show && !first && !still) { show = .001; next = 0; } };
   const spot = p => p && Object.keys(SPOTS).find(id => { const s = SPOTS[id]; return Math.abs(p.x - s.x) < s.w / 2 && Math.abs(p.y - s.y) < s.h / 2; });

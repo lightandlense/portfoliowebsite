@@ -1,15 +1,26 @@
 // One switch for the whole street. Everything is made in the browser.
 let ac = null, out = null, bus = null, on = false;
+// iPhones mute web sound while the ring switch is on silent, unless the page says it plays media.
+// Newer iPhones have a setting for that. Older ones need a silent clip playing in the background.
+let clip = null;
+function asMedia(play) {
+  try { if (navigator.audioSession) { navigator.audioSession.type = play ? 'playback' : 'auto'; return; } } catch { /* not allowed here: use the clip */ }
+  if (!/iP(hone|ad|od)/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent))) return;
+  if (!clip) { const n = 8000, b = new DataView(new ArrayBuffer(44 + n)), w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); b.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); w(36, 'data'); b.setUint32(40, n, true); for (let i = 0; i < n; i++) b.setUint8(44 + i, 128); clip = new Audio(URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' }))); clip.loop = true; clip.setAttribute('playsinline', ''); }
+  if (play) clip.play().catch(() => {}); else clip.pause();
+}
 const newBus = () => { bus = ac.createGain(); bus.connect(out); };
 export const sound = {
   get on() { return on; },
   toggle() {
     on = !on;
-    if (on && !ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) { on = false; return on; } ac = new A(); out = ac.createDynamicsCompressor(); const g = ac.createGain(); g.gain.value = .5; out.connect(g).connect(ac.destination); newBus(); }
+    if (on && !ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) { on = false; return on; } ac = new A(); out = ac.createDynamicsCompressor(); const g = ac.createGain(); g.gain.value = 1.15; out.connect(g).connect(ac.destination); newBus(); }
+    asMedia(on);
     if (ac) (on ? ac.resume() : ac.suspend()).catch(() => { on = false; });
+    if (on) [0, 2, 4].forEach((n, i) => sound.note(SCALE[n], { gain: .3, delay: .06 + i * .11 })); // proof that it works
     return on;
   },
-  wake() { if (on && ac && ac.state !== 'running') ac.resume().catch(() => {}); }, // phones pause sound after calls and app switches
+  wake() { if (on && clip && clip.paused) clip.play().catch(() => {}); if (on && ac && ac.state !== 'running') ac.resume().catch(() => {}); }, // phones pause sound after calls and app switches
   // Stops everything still playing or queued, for example when the visitor moves to another building.
   hush() { if (!ac) return; const old = bus; old.gain.setTargetAtTime(0, ac.currentTime, .04); setTimeout(() => old.disconnect(), 400); newBus(); },
   // A soft struck note, like a small marimba.
