@@ -1,5 +1,5 @@
 // Urban Projection: hold the light on the bricks and the mural wakes up.
-import { T, facade, maker, M, artState, clamp } from '../kit.js';
+import { T, facade, maker, M, artState } from '../kit.js';
 import { SCALE } from '../sound.js';
 import { Mural, WINDOWS, SHOPS, arch } from './mural.js';
 
@@ -22,7 +22,7 @@ function construct(group, art) {
 
 export function create({ sound, still, sweep }) {
   const group = new T.Group(), mural = new Mural(still), art = artState(mural.canvas), u = art.u; construct(group, art);
-  let live = false, charge = 0, away = 0, rung = 0, time = 0, drawn = false;
+  let live = false, charge = 0, away = 0, rung = 0, time = 0, drawn = false, skip = false;
   const on = p => Math.abs(p.x) < 6.3 && p.y > 0 && p.y < 15.6;
   const start = at => { live = true; away = 0; rung = 0; u.uFrom.value.set(at.x, at.y); u.uR.value = 1.2; mural.start(); };
   return {
@@ -40,8 +40,9 @@ export function create({ sound, still, sweep }) {
       if (!live && !u.uR.value && mural.t >= 0) mural.reset();
       while (live && !still && rung < 6 && mural.t > 1.9 + WINDOWS[rung].y * .09 + Math.abs(WINDOWS[rung].x) * .06 + (rung % 3) * .05) { sound.note(SCALE[[0, 2, 4, 5, 7, 8][rung]]); if (++rung === 6) sound.air({ gain: .2, len: 1.4, freq: 1100 }); }
       mural.update(dt, beam);
-      if (current && !(still && drawn && live === drawn.live)) { mural.draw(still ? 0 : time); art.tex.needsUpdate = true; drawn = { live }; }
+      skip = !skip; if (current && !(still && drawn && live === drawn.live) && (live || !skip)) { // half rate while asleep
+        mural.draw(still ? 0 : time); art.tex.needsUpdate = true; drawn = { live }; }
     },
-    state: () => ({ live, done: mural.t > 6, t: +mural.t.toFixed(1), chase: mural.flies.filter(f => f.chase).length, flee: mural.flies.filter(f => f.flee).length, level: clamp(u.uShow.value) }),
+    state: () => ({ live, done: mural.t > 6, t: +mural.t.toFixed(1), chase: mural.flies.filter(f => f.chase).length, flee: mural.flies.filter(f => f.flee).length }),
   };
 }

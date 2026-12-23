@@ -12,8 +12,8 @@
 </head><body>
 <header><b>Light &amp; Lense</b><nav><button id="sound" class="btn ghost" type="button" aria-pressed="false">Sound off</button><button id="all" class="btn" type="button">All projects</button></nav></header>
 <main>
-<canvas id="street" tabindex="0" role="img" aria-label="A street at night. Each building is a project. Press Enter to play the current building, or use the All projects list."></canvas>
-<div id="foot"><div id="words"><h1 id="title">Light &amp; Lense</h1><p id="hint" aria-live="polite">Loading the street.</p></div>
+<canvas id="street" tabindex="0" role="application" aria-label="A street at night. Each building is a project. Left and right arrow keys move along the street. Enter plays the current building."></canvas>
+<div id="foot"><div id="words" aria-live="polite" aria-atomic="true"><h1 id="title">Light &amp; Lense</h1><p id="hint">Loading the street.</p></div>
 <div id="go"><button id="prev" class="btn step" type="button" aria-label="Previous building"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><button id="open" class="btn main" type="button">Open project</button><button id="next" class="btn step" type="button" aria-label="Next building"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div></div>
 </main>
 <dialog id="panel" aria-labelledby="panel-title"><div id="panel-body"></div></dialog>

@@ -2,7 +2,7 @@
 export const BUILDINGS = [
   { id: 'urban-projection', title: 'Urban Projection', img: 'img/urban.jpg', alt: 'The butterfly mural artwork', built: true,
     text: 'Five projection mapping installations on existing downtown Colorado Springs murals, set up by two people in one six-hour window.',
-    idle: 'Hold the light on the building.', play: 'Move the light and the butterflies follow. Tap to scatter them.' },
+    idle: 'Hold the light on the building.', play: 'Move the light and the butterflies follow. Tap to scatter them.', still: 'The finished mural. Motion is off because your device asks for less movement.' },
   { id: 'gizmo-factory', title: 'Gizmo Factory', img: 'img/gizmo.jpg', alt: 'Gizmo Factory being played on a wall',
     text: 'A puzzle wall where real cardboard blocks become physics. A camera reads each block and the projected balls react to it.' },
   { id: 'paintsong', title: 'Paintsong', img: 'img/paintsong.jpg', alt: 'A person using their shadow to push a ball that paints a projected wall',

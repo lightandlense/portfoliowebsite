@@ -38,7 +38,7 @@ vec3 base=vec3(.034,.036,.041)*(.55+.5*n(w.xz*14.)+.4*n(w.xz*1.1));float dash=(1
 #include <colorspace_fragment>
 }` })); road.rotation.x = -Math.PI / 2; road.position.z = 33.5; scene.add(road);
 
-  let D = 30, lookY = 6, off = [-7.5, 13], halfW = 20, dpr = 1, level = 0, slow = 0, seen = 0, odd = false, max = 1;
+  let best = 0, locked = false, D = 30, lookY = 6, off = [-7.5, 13], halfW = 20, dpr = 1, level = 0, slow = 0, seen = 0, odd = false, max = 1;
   const LEVELS = [1, .78, .6, .48];
   function size() {
     const w = innerWidth, h = innerHeight, a = w / h, narrow = a < .9, half = Math.tan(cam.fov * Math.PI / 360);
@@ -70,7 +70,9 @@ vec3 base=vec3(.034,.036,.041)*(.55+.5*n(w.xz*14.)+.4*n(w.xz*1.1));float dash=(1
       gl.render(scene, cam);
     },
     // Lower the resolution in steps if this device cannot keep up.
-    pace(ms) { if (ms > 250) return; if (++seen < 40) return; slow = slow * .95 + ms * .05; if (slow > 27 && level < LEVELS.length - 1) { level++; slow = 0; seen = 0; size(); } },
+    pace(ms) { if (ms > 250) return; if (++seen < 40) return; slow = slow ? slow * .95 + ms * .05 : ms; 
+      if (best && seen === 130) { if (slow > best * .9) { level--; locked = true; size(); } best = 0; } // no real gain: the device caps its own speed, so keep the sharper picture
+      if (!locked && !best && seen > 130 && slow > 27 && level < LEVELS.length - 1) { best = slow; level++; slow = 0; seen = 0; size(); } },
     get level() { return level; }, get max() { return max; },
   };
 }

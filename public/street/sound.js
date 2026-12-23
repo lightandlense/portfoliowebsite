@@ -8,6 +8,7 @@ export const sound = {
     if (ac) (on ? ac.resume() : ac.suspend()).catch(() => { on = false; });
     return on;
   },
+  wake() { if (on && ac && ac.state !== 'running') ac.resume().catch(() => {}); }, // phones pause sound after calls and app switches
   // A soft struck note, like a small marimba.
   note(freq, { gain = .3, len = 1.1, delay = 0 } = {}) {
     if (!on) return; const t = ac.currentTime + delay;

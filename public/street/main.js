@@ -9,7 +9,7 @@ const openList = () => { if (!$('list').open) $('list').showModal(); };
 buildList(null); $('all').onclick = openList;
 
 try { stage = (await import('./stage.js')).createStage(canvas, n); } catch (e) { console.warn('3D is not available, showing the list instead.', e); document.body.classList.add('flat'); $('list').show(); }
-if (stage) await run();
+if (stage) try { await run(); } catch (e) { console.warn('The street could not start, showing the list instead.', e); stage = null; window.__street = null; document.body.classList.remove('ready'); document.body.classList.add('flat'); buildList(null); if (!$('list').open) $('list').show(); }
 
 async function run() {
   let camX = slotX(idx), camV = 0, drag = 0, road = null, press = null, used = false, idle = 0, demoed = new Set(), played = new Set(), path = null, time = 0, moving = 0, last = performance.now();
@@ -24,7 +24,7 @@ async function run() {
   goTo = (i, hash = true) => {
     i = clampSlot(i, n); if (i !== idx) { list[idx].pointer('out'); list[idx].leave(); idx = i; list[idx].enter(); idle = 0; path = null; used = false; }
     setBuilding(idx, played.has(idx)); if (hash) try { history.replaceState(null, '', `#${ids[idx]}`); } catch { /* some viewers refuse this; the street still works */ }
-    if (still) { camX = slotX(idx); camV = 0; }
+    if (still) { camX = slotX(idx); camV = 0; want.x = at.x = camX; want.y = at.y = 8; if (ids[idx] !== 'directory') list[idx].finish(); }
   };
   buildList(goTo); list[idx].enter(); setBuilding(idx, false);
   addEventListener('hashchange', () => { const i = slotFromHash(location.hash, ids); if (i !== idx) goTo(i, false); });
@@ -39,21 +39,22 @@ async function run() {
   /* pointer: a press that starts on the road moves the street, anywhere else plays */
   const aim = p => { want.x = Math.min(Math.max(p.x, camX - 14), camX + 14); want.y = Math.min(17, Math.max(.8, p.y)); used = true; path = null; idle = 0; };
   canvas.addEventListener('pointermove', e => {
-    if (road && e.pointerId === road.id) { drag = (road.x - e.clientX) * stage.metresPerPixel; const dt = Math.max(1, e.timeStamp - road.t) / 1000; road.v = road.v * .6 + ((road.lx - e.clientX) * stage.metresPerPixel / dt) * .4; road.lx = e.clientX; road.t = e.timeStamp; return; }
-    if (press && e.pointerId !== press.id) return; const p = stage.toWall(e.clientX, e.clientY); if (!p) return;
+    if (road && e.pointerId !== road.id) return;
+    if (road) { drag = (road.x - e.clientX) * stage.metresPerPixel; const dt = Math.max(1, e.timeStamp - road.t) / 1000; road.v = road.v * .6 + ((road.lx - e.clientX) * stage.metresPerPixel / dt) * .4; road.lx = e.clientX; road.t = e.timeStamp; return; }
+    if (press && e.pointerId !== press.id) return; const p = stage.toWall(e.clientX, e.clientY); if (!p) return; const low = !press && p.y < .1; canvas.classList.toggle('road', low); if (low) { list[idx].pointer('out'); canvas.classList.remove('hand'); return; }
     aim(p); canvas.classList.toggle('hand', !!list[idx].pointer('move', local(p)));
   });
   canvas.addEventListener('pointerdown', e => {
-    if (road || press) return; const p = stage.toWall(e.clientX, e.clientY); if (!p) return; try { canvas.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+    sound.wake(); if (road || press || e.button > 0) return; const p = stage.toWall(e.clientX, e.clientY); if (!p) return; try { canvas.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
     if (p.y < .1) { road = { id: e.pointerId, x: e.clientX, lx: e.clientX, t: e.timeStamp, v: 0 }; return; }
     press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; aim(p); list[idx].pointer('down', local(p));
   });
   const release = (e, cancelled) => {
-    if (road && e.pointerId === road.id) { const to = cancelled ? idx : settle(idx, drag, e.timeStamp - road.t > 90 ? 0 : road.v, n); camX += drag; drag = 0; road = null; goTo(to); return; }
+    if (road && e.pointerId === road.id) { const to = cancelled ? idx : settle(idx, drag, e.timeStamp - road.t > 90 ? 0 : road.v, n); camX = Math.min(slotX(n - 1) + 6, Math.max(-6, camX + drag)); drag = 0; road = null; if (!panelOpen()) goTo(to); return; }
     if (!press || e.pointerId !== press.id) return; const p = stage.toWall(e.clientX, e.clientY), tap = !cancelled && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 10 && e.timeStamp - press.t < 600; press = null; if (!p) return;
     list[idx].pointer('up', local(p)); if (tap) list[idx].pointer('tap', local(p)); if (e.pointerType !== 'mouse') list[idx].pointer('out');
   };
-  canvas.addEventListener('pointerup', e => release(e, false)); canvas.addEventListener('pointercancel', e => release(e, true)); canvas.addEventListener('pointerleave', () => { if (!press) list[idx].pointer('out'); });
+  canvas.addEventListener('pointerup', e => release(e, false)); canvas.addEventListener('pointercancel', e => release(e, true)); canvas.addEventListener('lostpointercapture', e => release(e, true)); canvas.addEventListener('pointerleave', () => { if (!press) list[idx].pointer('out'); });
 
   function step(dt) {
     time += dt; const goal = slotX(idx);
@@ -67,7 +68,10 @@ async function run() {
     if (!played.has(idx) && list[idx].state().done) { played.add(idx); setHint(idx, true); }
     stage.aim(at, list[idx].show);
   }
-  function frame(now) { const ms = now - last; last = now; if (!document.hidden && !panelOpen()) { step(Math.min(.05, Math.max(.001, ms / 1000))); stage.render(time); stage.pace(ms); } requestAnimationFrame(frame); }
+  addEventListener('resize', () => { if (panelOpen()) stage.render(time); });
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); document.body.classList.remove('ready'); document.body.classList.add('flat'); if (!$('list').open) $('list').show(); });
+  // Screens faster than 60 Hz skip frames, which keeps phones cool.
+  function frame(now) { const ms = now - last; if (ms < 12) { requestAnimationFrame(frame); return; } last = now; if (!document.hidden && !panelOpen()) { step(Math.min(.05, Math.max(.001, ms / 1000))); stage.render(time); stage.pace(ms); } requestAnimationFrame(frame); }
   // Used by the automatic checks to run time forward without waiting.
   window.__street = { run(s) { for (let i = 0; i < s * 60; i++) step(1 / 60); stage.render(time); }, aim(x, y) { aim({ x: slotX(idx) + x, y }); }, goTo, get state() { return { idx, id: ids[idx], camX: +camX.toFixed(2), level: stage.level, ...list[idx].state() }; } };
   document.body.classList.add('ready'); if (location.search.includes('hold')) { step(.016); stage.render(time); } else requestAnimationFrame(t => { last = t; frame(t); });

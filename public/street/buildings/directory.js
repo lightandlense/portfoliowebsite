@@ -33,7 +33,7 @@ export function create({ sound, still, sweep, openEntry, openList }) {
   return {
     group, half: 6.3, height: 14.6, show: 1.25,
     enter() { if (t < 0) t = 0; }, leave() { hover = -1; dirty = true; },
-    pointer(type, p) { const i = type === 'out' ? -1 : at(p); if (i !== hover) { hover = i; dirty = true; if (i >= 0) sound.note(SCALE[i % 10], { gain: .1, len: .4 }); } if (type === 'tap' && i >= 0) openEntry(DIRECTORY[i]); return i >= 0; },
+    pointer(type, p) { const i = type === 'out' ? -1 : at(p); if (i !== hover) { hover = i; dirty = true; if (i >= 0) sound.note(SCALE[i % 10], { gain: .1, len: .4 }); } if (type === 'tap' && i >= 0) setTimeout(openEntry, 80, DIRECTORY[i]); return i >= 0; },
     demo() { sweep([[-3, 12], [3, 9], [0, 7]], 6); }, finish() { openList(); },
     update(dt, beam, current) {
       art.u.uX.value = group.position.x;
