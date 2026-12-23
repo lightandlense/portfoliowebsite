@@ -16,7 +16,7 @@ export function openPanel(d) {
 }
 export function buildList(goTo) {
   const line = (d, i) => { const li = el('li'), a = d.page ? el('button', { type: 'button', textContent: d.title, onclick: () => openPanel(d) }) : el('a', { href: projectUrl(d.id, host), textContent: d.title });
-    if (d.img) li.append(el('img', { src: d.img, alt: '', loading: 'lazy' })); li.append(a); if (goTo && i !== undefined && d.built) li.append(el('button', { className: 'visit', type: 'button', textContent: 'Play it', ariaLabel: `Play ${d.title} on the street`, onclick: () => { $('list').close(); goTo(i); } })); return li; };
+    if (d.img) li.append(el('img', { src: d.img, alt: '', loading: 'lazy' })); li.append(a); if (goTo && i !== undefined) li.append(el('button', { className: 'visit', type: 'button', textContent: 'Play it', ariaLabel: `Play ${d.title} on the street`, onclick: () => { $('list').close(); goTo(i); } })); return li; };
   $('list-street').replaceChildren(...BUILDINGS.filter(b => b.id !== 'directory').map((b, i) => line(b, i))); $('list-more').replaceChildren(...DIRECTORY.map(d => line(d)));
 }
 export function setBuilding(i, played) {
@@ -24,7 +24,9 @@ export function setBuilding(i, played) {
   $('open').textContent = b.id === 'directory' ? 'See the list' : 'Open project'; $('prev').setAttribute('aria-disabled', i === 0); $('next').setAttribute('aria-disabled', i === BUILDINGS.length - 1);
   document.title = `${b.title} | Light & Lense`;
 }
-export function setHint(i, played) { const b = BUILDINGS[i], t = b.built ? (played ? (still && b.still) || b.play : b.idle) : 'Not playable yet. "Open project" shows the real one.'; if ($('hint').textContent !== t) $('hint').textContent = t; }
+export function setHint(i, played) { const b = BUILDINGS[i], t = played ? (still && b.still) || b.play : b.idle; if ($('hint').textContent !== t) $('hint').textContent = t; }
 for (const d of document.querySelectorAll('dialog')) { d.addEventListener('click', e => { if (e.target === d) d.close(); }); d.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => d.close(); }); }
+// The one extra button a building can ask for, such as "Clear wall".
+export function setAgain(b) { const a = $('again'); a.hidden = !b.again; if (b.again) { a.textContent = b.again.label; a.onclick = b.again.run; } }
 export const panelOpen = () => $('panel').open || $('list').open;
 export { $ };

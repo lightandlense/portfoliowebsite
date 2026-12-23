@@ -1,21 +1,26 @@
 // The one list of what is on the street. Ids must exist in src/os/data/projects.js (tested).
 export const BUILDINGS = [
-  { id: 'urban-projection', title: 'Urban Projection', img: 'img/urban.jpg', alt: 'The butterfly mural artwork', built: true,
+  { id: 'urban-projection', title: 'Urban Projection', img: 'img/urban.jpg', alt: 'The butterfly mural artwork', 
     text: 'Five projection mapping installations on existing downtown Colorado Springs murals, set up by two people in one six-hour window.',
     idle: 'Hold the light on the building.', play: 'Move the light and the butterflies follow. Tap to scatter them.', still: 'The finished mural. Motion is off because your device asks for less movement.' },
   { id: 'gizmo-factory', title: 'Gizmo Factory', img: 'img/gizmo.jpg', alt: 'Gizmo Factory being played on a wall',
-    text: 'A puzzle wall where real cardboard blocks become physics. A camera reads each block and the projected balls react to it.' },
+    text: 'A puzzle wall where real cardboard blocks become physics. A camera reads each block and the projected balls react to it.',
+    idle: 'Turn the yellow block so the ball lands in the lit door.', play: 'You lit the factory. Move the blocks and find another way in.', still: 'The solved puzzle. Motion is off because your device asks for less movement.' },
   { id: 'paintsong', title: 'Paintsong', img: 'img/paintsong.jpg', alt: 'A person using their shadow to push a ball that paints a projected wall',
-    text: 'On a wall, your shadow pushes a ball that paints as it goes. On an iPhone, you flick the ball and everything it hits plays a note.' },
+    text: 'On a wall, your shadow pushes a ball that paints as it goes. On an iPhone, you flick the ball and everything it hits plays a note.',
+    idle: 'Drag back anywhere on the wall and let go to flick the ball.', play: 'Keep flicking. Every hit adds paint and a note.', still: 'The painted wall. Motion is off because your device asks for less movement.' },
   { id: 'chromotion', title: 'Chromotion', img: 'img/chromotion.jpg', alt: 'A colored-in plane flying over islands',
     text: 'Color a page with crayons, hold it up to a camera, and it comes alive on screen in your colors. Includes Color the Collection, where famous paintings move in the colors you gave them.',
-    more: { label: 'Color the Collection', id: 'color-the-collection' } },
+    more: { label: 'Color the Collection', id: 'color-the-collection' },
+    idle: 'Pick a crayon, then tap the painting or the dinosaur to color it.', play: 'It moves in your colors. Color more, or start a new page.', still: 'Both pages colored in. Motion is off because your device asks for less movement.' },
   { id: 'tonightly', title: 'Tonightly', img: 'img/tonightly.jpg', alt: 'The Tonightly TV browse screen',
     text: 'A TV app that helps you decide what to watch. You ask in plain words, and it can only suggest titles it has looked up.',
-    more: { label: 'Try the live app', href: 'https://tonightly.lightandlense.com' } },
+    more: { label: 'Try the live app', href: 'https://tonightly.lightandlense.com' },
+    idle: 'What should we watch? Tap a sign above the doors.', play: 'Now showing. Ask again for a different film.', still: 'Now showing. Motion is off because your device asks for less movement.' },
   { id: 'vr-synesthesia', title: 'VR Synesthesia', img: 'img/vr.jpg', alt: 'Sarah reacting while wearing a VR headset',
-    text: 'A headset experience that shows sound the way Sarah, who has synesthesia, sees it. Every shape and color comes from her answers.' },
-  { id: 'directory', title: 'Everything else', built: true, idle: 'Tap a lit window to open it.', play: 'Tap a lit window to open it.' },
+    text: 'A headset experience that shows sound the way Sarah, who has synesthesia, sees it. Every shape and color comes from her answers.',
+    idle: 'Tap the doors, the poster, the window or the roof vent.', play: 'Each sound looks the way Sarah described it. Tap them again.', still: 'What Sarah sees for a door knock and a clap. Motion is off because your device asks for less movement.' },
+  { id: 'directory', title: 'Everything else', idle: 'Tap a lit window to open it.', play: 'Tap a lit window to open it.' },
 ];
 export const PROJECT_IDS = BUILDINGS.map(b => b.id).filter(id => id !== 'directory');
 

@@ -1,6 +1,6 @@
 import { BUILDINGS } from './data.js';
 import { slotX, slotFromHash, settle, makeWheel, clampSlot } from './nav.js';
-import { $, openPanel, buildList, setBuilding, setHint, panelOpen } from './ui.js';
+import { $, openPanel, buildList, setBuilding, setHint, setAgain, panelOpen } from './ui.js';
 import { sound } from './sound.js';
 
 const n = BUILDINGS.length, ids = BUILDINGS.map(b => b.id), still = matchMedia('(prefers-reduced-motion: reduce)').matches, canvas = $('street');
@@ -16,17 +16,17 @@ async function run() {
   const at = { x: camX - 11, y: 4 }, want = { ...at };
   const sweep = (pts, secs) => { path = { pts: [[want.x - slotX(idx), want.y], ...pts], t: 0, secs, slot: idx }; };
   const ctx = i => ({ id: ids[i], sound, still, sweep, openEntry: openPanel, openList });
-  const load = { 'urban-projection': './buildings/urban.js', directory: './buildings/directory.js' };
-  const mods = await Promise.all(BUILDINGS.map(b => import(load[b.id] || './buildings/dark.js')));
+  const load = { 'urban-projection': 'urban', 'gizmo-factory': 'gizmo', 'vr-synesthesia': 'vr' };
+  const mods = await Promise.all(BUILDINGS.map(b => import(`./buildings/${load[b.id] || b.id}.js`)));
   list = mods.map((m, i) => { const b = m.create(ctx(i)); b.group.position.x = slotX(i); stage.scene.add(b.group); return b; });
   const local = p => ({ x: p.x - slotX(idx), y: p.y });
 
   goTo = (i, hash = true) => {
     i = clampSlot(i, n); if (i !== idx) { list[idx].pointer('out'); list[idx].leave(); idx = i; list[idx].enter(); idle = 0; path = null; used = false; }
-    setBuilding(idx, played.has(idx)); if (hash) try { history.replaceState(null, '', `#${ids[idx]}`); } catch { /* some viewers refuse this; the street still works */ }
+    setBuilding(idx, played.has(idx)); setAgain(list[idx]); if (hash) try { history.replaceState(null, '', `#${ids[idx]}`); } catch { /* some viewers refuse this; the street still works */ }
     if (still) { camX = slotX(idx); camV = 0; want.x = at.x = camX; want.y = at.y = 8; if (ids[idx] !== 'directory') list[idx].finish(); }
   };
-  buildList(goTo); list[idx].enter(); setBuilding(idx, false);
+  buildList(goTo); list[idx].enter(); setBuilding(idx, false); setAgain(list[idx]);
   addEventListener('hashchange', () => { const i = slotFromHash(location.hash, ids); if (i !== idx) goTo(i, false); });
 
   /* controls */
@@ -66,13 +66,13 @@ async function run() {
     moving += ((used ? Math.min(1, Math.hypot(at.x - px, at.y - py) / dt / 3) : 0) - moving) * Math.min(1, dt * (used ? 1.2 : 6));
     list.forEach((b, i) => { b.group.visible = stage.sees(slotX(i), b.half); if (b.group.visible || i === idx) b.update(dt, { x: at.x - slotX(i), y: at.y, moving }, i === idx && settled); });
     if (!played.has(idx) && list[idx].state().done) { played.add(idx); setHint(idx, true); }
-    stage.aim(at, list[idx].show);
+    stage.aim(at, list[idx].show, list[idx].picture);
   }
   addEventListener('resize', () => { if (panelOpen()) stage.render(time); });
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); document.body.classList.remove('ready'); document.body.classList.add('flat'); if (!$('list').open) $('list').show(); });
   // Screens faster than 60 Hz skip frames, which keeps phones cool.
   function frame(now) { const ms = now - last; if (ms < 12) { requestAnimationFrame(frame); return; } last = now; if (!document.hidden && !panelOpen()) { step(Math.min(.05, Math.max(.001, ms / 1000))); stage.render(time); stage.pace(ms); } requestAnimationFrame(frame); }
   // Used by the automatic checks to run time forward without waiting.
-  window.__street = { run(s) { for (let i = 0; i < s * 60; i++) step(1 / 60); stage.render(time); }, aim(x, y) { aim({ x: slotX(idx) + x, y }); }, goTo, get state() { return { idx, id: ids[idx], camX: +camX.toFixed(2), level: stage.level, ...list[idx].state() }; } };
+  window.__street = { px: (x, y) => stage.toScreen(slotX(idx) + x, y), run(s) { for (let i = 0; i < s * 60; i++) step(1 / 60); stage.render(time); }, aim(x, y) { aim({ x: slotX(idx) + x, y }); }, goTo, get state() { return { idx, id: ids[idx], camX: +camX.toFixed(2), level: stage.level, ...list[idx].state() }; } };
   document.body.classList.add('ready'); if (location.search.includes('hold')) { step(.016); stage.render(time); } else requestAnimationFrame(t => { last = t; frame(t); });
 }

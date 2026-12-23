@@ -46,3 +46,18 @@ describe('street movement', () => {
     expect(w(100, 1000)).toBe(1); expect(w(-100, 1400)).toBe(-1);
   });
 });
+
+import { tryLevel, START, SOLVED } from '../../public/street/buildings/gizmo-level.js';
+import { FILMS, ASKS, narrow, signsFor } from '../../public/street/buildings/films.js';
+describe('street buildings', () => {
+  it('Gizmo Factory starts unsolved and can be solved by turning one block', () => {
+    expect(tryLevel(START).won).toBe(false); expect(tryLevel(SOLVED).won).toBe(true);
+    expect(SOLVED.filter((b, i) => b.x !== START[i].x || b.y !== START[i].y)).toHaveLength(0);
+  });
+  it('Tonightly always ends on one film, in at most 5 taps, and every film can win', () => {
+    const wins = new Set(); let most = 0;
+    const go = (left, asked, turn) => { if (left.length === 1) { wins.add(left[0].title); most = Math.max(most, asked.length); return; } const s = signsFor(left, asked, turn); expect(s.length).toBeGreaterThan(0); s.forEach(a => { const n = narrow(left, a); expect(n.length).toBeGreaterThan(0); expect(n.length).toBeLessThan(left.length); go(n, [...asked, a], turn); }); };
+    for (let t = 0; t < 10; t++) go(FILMS, [], t);
+    expect([...wins].sort()).toEqual(FILMS.map(f => f.title).sort()); expect(most).toBeLessThanOrEqual(5); expect(ASKS.length).toBeGreaterThan(5);
+  });
+});

@@ -26,7 +26,7 @@ export function create({ sound, still, sweep }) {
   const on = p => Math.abs(p.x) < 6.3 && p.y > 0 && p.y < 15.6;
   const start = at => { live = true; away = 0; rung = 0; u.uFrom.value.set(at.x, at.y); u.uR.value = 1.2; mural.start(); };
   return {
-    group, half: 6.5, height: 15.4,
+    group, half: 6.5, height: 15.4, picture: art.tex,
     get show() { return u.uShow.value; },
     enter() { drawn = false; }, leave() { charge = 0; },
     pointer(type, p) { if (type !== 'tap' || !on(p)) return; if (!live) start(p); else if (mural.scatter(p.x, p.y)) sound.air(); },
