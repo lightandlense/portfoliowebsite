@@ -20,11 +20,11 @@ export const BUILDINGS = [
   { id: 'vr-synesthesia', title: 'VR Synesthesia', img: 'img/vr.jpg', alt: 'Sarah reacting while wearing a VR headset',
     text: 'A headset experience that shows sound the way Sarah, who has synesthesia, sees it. Every shape and color comes from her answers.',
     idle: 'Tap the doors, the poster, the window or the roof vent.', play: 'Each sound looks the way Sarah described it. Tap them again.', still: 'What Sarah sees for a door knock and a clap. Motion is off because your device asks for less movement.' },
-  { id: 'directory', title: 'Everything else', idle: 'Pick a group on the sign, then a name to open it.', play: 'Pick a group on the sign, then a name to open it.' },
+  { id: 'directory', title: 'Everything else', idle: 'Pick a group on the board, then a name to open it.', play: 'Pick a group on the board, then a name to open it.' },
 ];
 export const PROJECT_IDS = BUILDINGS.map(b => b.id).filter(id => id !== 'directory');
 
-// The names on the theatre sign of the last building. Each id has a scene in buildings/silents.js.
+// The names on the station board of the last building. Each id has a small picture in buildings/silents.js.
 export const DIRECTORY = [
   { id: 'conversational-avatar', title: 'Conversational Avatar', text: 'A face you can talk to out loud. It listens, answers in its own voice and moves its mouth in sync.' },
   { id: 'real-time-experiments', title: 'Real-Time Experiments', text: 'Interactive sketches with hand tracking and particles, plus real-time visuals made in TouchDesigner.' },
@@ -43,7 +43,7 @@ export const DIRECTORY = [
   { id: 'resume', page: true, title: 'Resume', text: 'The creative technology resume, as a PDF.', more: { label: 'Open the resume', site: '/images/Russell Klimas - Creative Technology - Resume.pdf' } },
 ];
 
-// The four choices on the sign, in order, with the names each one shows.
+// The four choices on the board, in order, with the names each one shows.
 export const GROUPS = [
   { title: 'AI work', ids: ['conversational-avatar', 'ai-voice-assistant', 'ad-variants', 'ai-email-creative', 'ai-hair-extensions'] },
   { title: 'Apps', ids: ['spoonable', 'callitin', 'mystify'] },
