@@ -73,11 +73,11 @@ async function run() {
     const done = !!list[idx].state().done; if (done !== shown) { shown = done; setHint(idx, done); }
     stage.aim(at, list[idx].show, list[idx].picture);
   }
-  addEventListener('resize', () => { if (panelOpen()) stage.render(time); });
+  addEventListener('resize', () => { if (panelOpen()) stage.render(still ? 0 : time); });
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); document.body.classList.remove('ready'); document.body.classList.add('flat'); if (!$('list').open) $('list').show(); });
   // Screens faster than 60 Hz skip frames, which keeps phones cool.
-  function frame(now) { const ms = now - last; if (ms < 12) { requestAnimationFrame(frame); return; } last = now; if (!document.hidden && !panelOpen()) { step(Math.min(.05, Math.max(.001, ms / 1000))); stage.render(time); if (!warming) stage.pace(ms); } requestAnimationFrame(frame); }
+  function frame(now) { const ms = now - last; if (ms < 12) { requestAnimationFrame(frame); return; } last = now; if (!document.hidden && !panelOpen()) { step(Math.min(.05, Math.max(.001, ms / 1000))); stage.render(still ? 0 : time); if (!warming) stage.pace(ms); } requestAnimationFrame(frame); }
   // Used by the automatic checks to run time forward without waiting.
-  window.__street = { px: (x, y) => stage.toScreen(slotX(idx) + x, y), run(s) { for (let i = 0; i < s * 60; i++) step(1 / 60); stage.render(time); }, aim(x, y) { aim({ x: slotX(idx) + x, y }); }, goTo, get state() { return { idx, id: ids[idx], camX: +camX.toFixed(2), level: stage.level, ...list[idx].state() }; } };
-  document.body.classList.add('ready'); if (location.search.includes('hold')) { step(.016); stage.render(time); } else requestAnimationFrame(t => { last = t; frame(t); });
+  window.__street = { px: (x, y) => stage.toScreen(slotX(idx) + x, y), run(s) { for (let i = 0; i < s * 60; i++) step(1 / 60); stage.render(still ? 0 : time); }, aim(x, y) { aim({ x: slotX(idx) + x, y }); }, goTo, get state() { return { idx, id: ids[idx], camX: +camX.toFixed(2), level: stage.level, ...list[idx].state() }; } };
+  document.body.classList.add('ready'); if (location.search.includes('hold')) { step(.016); stage.render(still ? 0 : time); } else requestAnimationFrame(t => { last = t; frame(t); });
 }
