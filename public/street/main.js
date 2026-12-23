@@ -12,10 +12,10 @@ try { stage = (await import('./stage.js')).createStage(canvas, n); } catch (e) {
 if (stage) try { await run(); } catch (e) { console.warn('The street could not start, showing the list instead.', e); stage = null; window.__street = null; document.body.classList.remove('ready'); document.body.classList.add('flat'); buildList(null); if (!$('list').open) $('list').show(); }
 
 async function run() {
-  let camX = slotX(idx), camV = 0, drag = 0, road = null, press = null, used = false, idle = 0, demoed = new Set(), shown = null, path = null, time = 0, moving = 0, last = performance.now();
+  let camX = slotX(idx), camV = 0, drag = 0, road = null, press = null, used = false, idle = 0, demoed = new Set(), shown = null, path = null, time = 0, moving = 0, warming = false, rested = 0, last = performance.now();
   const at = { x: camX - 11, y: 4 }, want = { ...at };
   const sweep = (pts, secs) => { path = { pts: [[want.x - slotX(idx), want.y], ...pts], t: 0, secs, slot: idx }; };
-  const ctx = i => ({ id: ids[i], sound, still, sweep, openEntry: openPanel, openList });
+  const ctx = i => ({ id: ids[i], sound, still, sweep, gl: stage.gl, light: () => stage.level > 0 || innerWidth < 700, openEntry: openPanel, openList });
   const load = { 'urban-projection': 'urban', 'gizmo-factory': 'gizmo', 'vr-synesthesia': 'vr' };
   const mods = await Promise.all(BUILDINGS.map(b => import(`./buildings/${load[b.id] || b.id}.js`)));
   list = mods.map(() => null); // built when the visitor gets close
@@ -66,15 +66,17 @@ async function run() {
     if (path && path.slot === idx) { path.t += dt; const k = Math.min(1, path.t / path.secs) * (path.pts.length - 1), i = Math.min(path.pts.length - 2, Math.floor(k)), f = k - i, e = f * f * (3 - 2 * f), [a, b] = [path.pts[i], path.pts[i + 1]]; want.x = goal + a[0] + (b[0] - a[0]) * e; want.y = a[1] + (b[1] - a[1]) * e; if (path.t >= path.secs) path = null; }
     const px = at.x, py = at.y, k = 1 - Math.exp(-dt * 9); at.x += (want.x - at.x) * k; at.y += (want.y - at.y) * k;
     moving += ((used ? Math.min(1, Math.hypot(at.x - px, at.y - py) / dt / 3) : 0) - moving) * Math.min(1, dt * (used ? 1.2 : 6));
-    if (settled) { const near = [idx + 1, idx - 1].find(i => i >= 0 && i < n && !list[i]); if (near !== undefined) build(near); }
+    rested = !road && camX === goal ? rested + dt : 0; // loading ahead waits until the street has stopped moving
+    if (rested > .4) { const near = [idx + 1, idx - 1].find(i => i >= 0 && i < n && !list[i]); if (near !== undefined) build(near); }
     list.forEach((b, i) => { if (!b) { if (stage.sees(slotX(i), 7)) build(i); return; } b.group.visible = stage.sees(slotX(i), b.half); if (b.group.visible || i === idx) b.update(dt, { x: at.x - slotX(i), y: at.y, moving }, i === idx && settled); });
+    warming = (rested > .4 && list.some(b => b?.warm?.())) || !!list[idx].warm?.(); // one small job a frame, such as a poster, so arriving never stalls
     const done = !!list[idx].state().done; if (done !== shown) { shown = done; setHint(idx, done); }
     stage.aim(at, list[idx].show, list[idx].picture);
   }
   addEventListener('resize', () => { if (panelOpen()) stage.render(time); });
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); document.body.classList.remove('ready'); document.body.classList.add('flat'); if (!$('list').open) $('list').show(); });
   // Screens faster than 60 Hz skip frames, which keeps phones cool.
-  function frame(now) { const ms = now - last; if (ms < 12) { requestAnimationFrame(frame); return; } last = now; if (!document.hidden && !panelOpen()) { step(Math.min(.05, Math.max(.001, ms / 1000))); stage.render(time); stage.pace(ms); } requestAnimationFrame(frame); }
+  function frame(now) { const ms = now - last; if (ms < 12) { requestAnimationFrame(frame); return; } last = now; if (!document.hidden && !panelOpen()) { step(Math.min(.05, Math.max(.001, ms / 1000))); stage.render(time); if (!warming) stage.pace(ms); } requestAnimationFrame(frame); }
   // Used by the automatic checks to run time forward without waiting.
   window.__street = { px: (x, y) => stage.toScreen(slotX(idx) + x, y), run(s) { for (let i = 0; i < s * 60; i++) step(1 / 60); stage.render(time); }, aim(x, y) { aim({ x: slotX(idx) + x, y }); }, goTo, get state() { return { idx, id: ids[idx], camX: +camX.toFixed(2), level: stage.level, ...list[idx].state() }; } };
   document.body.classList.add('ready'); if (location.search.includes('hold')) { step(.016); stage.render(time); } else requestAnimationFrame(t => { last = t; frame(t); });

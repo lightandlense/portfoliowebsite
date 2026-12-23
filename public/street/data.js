@@ -20,11 +20,11 @@ export const BUILDINGS = [
   { id: 'vr-synesthesia', title: 'VR Synesthesia', img: 'img/vr.jpg', alt: 'Sarah reacting while wearing a VR headset',
     text: 'A headset experience that shows sound the way Sarah, who has synesthesia, sees it. Every shape and color comes from her answers.',
     idle: 'Tap the doors, the poster, the window or the roof vent.', play: 'Each sound looks the way Sarah described it. Tap them again.', still: 'What Sarah sees for a door knock and a clap. Motion is off because your device asks for less movement.' },
-  { id: 'directory', title: 'Everything else', idle: 'Tap a lit window to open it.', play: 'Tap a lit window to open it.' },
+  { id: 'directory', title: 'Everything else', idle: 'Fifteen silent films. Pick one to open it.', play: 'Fifteen silent films. Pick one to open it.' },
 ];
 export const PROJECT_IDS = BUILDINGS.map(b => b.id).filter(id => id !== 'directory');
 
-// Lit windows on the last building: left column first.
+// The silent films on the last building, left to right from the top. Each id has a scene in buildings/silents.js.
 export const DIRECTORY = [
   { id: 'conversational-avatar', title: 'Conversational Avatar', text: 'A face you can talk to out loud. It listens, answers in its own voice and moves its mouth in sync.' },
   { id: 'real-time-experiments', title: 'Real-Time Experiments', text: 'Interactive sketches with hand tracking and particles, plus real-time visuals made in TouchDesigner.' },

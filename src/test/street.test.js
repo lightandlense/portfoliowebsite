@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { PROJECTS } from '../os/data/projects';
 import { RESUME } from '../os/data/resume';
 import { BUILDINGS, DIRECTORY, PROJECT_IDS, projectUrl, siteUrl } from '../../public/street/data.js';
@@ -59,5 +59,10 @@ describe('street buildings', () => {
     const go = (left, asked, turn) => { if (left.length === 1) { wins.add(left[0].title); most = Math.max(most, asked.length); return; } const s = signsFor(left, asked, turn); expect(s.length).toBeGreaterThan(0); s.forEach(a => { const n = narrow(left, a); expect(n.length).toBeGreaterThan(0); expect(n.length).toBeLessThan(left.length); go(n, [...asked, a], turn); }); };
     for (let t = 0; t < 10; t++) go(FILMS, [], t);
     expect([...wins].sort()).toEqual(FILMS.map(f => f.title).sort()); expect(most).toBeLessThanOrEqual(5); expect(ASKS.length).toBeGreaterThan(5);
+  });
+  it('every Tonightly film and every silent film has a scene', () => {
+    const read = f => readFileSync(`public/street/buildings/${f}`, 'utf8');
+    const shows = read('shows.js'), silents = read('silents.js');
+    FILMS.forEach(f => expect(shows).toContain(`'${f.title}'(S)`)); DIRECTORY.forEach(d => expect(silents).toContain(`'${d.id}'(S)`));
   });
 });

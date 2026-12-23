@@ -75,6 +75,9 @@ export const ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const seeded = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 | 0) >>> 0) / 4294967296;
 
+// Fades projected art up when the visitor arrives and away when they leave.
+export function reveal(u, dt, group, on) { u.uX.value = group.position.x; u.uShow.value += ((on ? .75 : 0) - u.uShow.value) * Math.min(1, dt * 2.5); u.uFrom.value.set(0, 6); u.uR.value = on ? Math.min(26, u.uR.value + dt * 20) : Math.max(0, u.uR.value - dt * 16); }
+
 // A picture the size of the front wall. Draw in metres: x from the middle, y up from the ground.
 export function wallArt(ppm = 70) {
   const cv = document.createElement('canvas'); cv.width = (VIEW.x1 - VIEW.x0) * ppm; cv.height = (VIEW.y1 - VIEW.y0) * ppm; const c = cv.getContext('2d'), art = artState(cv); art.u.uHalf.value = 6.62;
@@ -85,7 +88,7 @@ export function wallArt(ppm = 70) {
     stamp(k) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(k.canvas, 0, 0); c.restore(); },
     clear(k = c) { k.save(); k.setTransform(1, 0, 0, 1, 0, 0); if (k === c) { k.fillStyle = '#000'; k.fillRect(0, 0, cv.width, cv.height); } else k.clearRect(0, 0, cv.width, cv.height); k.restore(); metres(k); },
     // Fades the picture up when the visitor arrives, and says if this frame should be redrawn: 30 a second while busy, not at all when nothing changes.
-    tick(dt, group, on, busy = true) { if (on && !was) hold = 1.5; was = on; hold = busy ? Math.max(hold, .4) : hold - dt; const u = art.u; u.uX.value = group.position.x; u.uShow.value += ((on ? .75 : 0) - u.uShow.value) * Math.min(1, dt * 2.5); u.uFrom.value.set(0, 6); u.uR.value = on ? Math.min(26, u.uR.value + dt * 20) : Math.max(0, u.uR.value - dt * 16); odd = !odd; if (on && odd && hold > 0) { art.tex.needsUpdate = true; return true; } return false; },
+    tick(dt, group, on, busy = true) { if (on && !was) hold = 1.5; was = on; hold = busy ? Math.max(hold, .4) : hold - dt; reveal(art.u, dt, group, on); odd = !odd; if (on && odd && hold > 0) { art.tex.needsUpdate = true; return true; } return false; },
   };
 }
 // Text and pictures inside a drawing where y points up.

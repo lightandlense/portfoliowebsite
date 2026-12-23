@@ -7,6 +7,7 @@ const linkOf = l => el('a', { className: 'btn', href: l.href || (l.site ? siteUr
 export function openPanel(d) {
   const p = $('panel'), body = $('panel-body'); body.replaceChildren();
   if (d.img) body.append(el('img', { src: d.img, alt: d.alt || '' }));
+  if (d.reel) { const cv = el('canvas', { className: 'reel', width: 480, height: 300, ariaHidden: 'true' }), stop = d.reel(cv); body.append(cv); p.addEventListener('close', stop, { once: true }); }
   const row = el('div', { className: 'row' });
   if (!d.page) row.append(el('a', { className: 'btn main', href: projectUrl(d.id, host), textContent: 'See the full project' }));
   for (const [i, l] of [d.more, d.extra].filter(Boolean).entries()) { const a = linkOf(l); if (d.page && !i) a.classList.add('main'); row.append(a); }

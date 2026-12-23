@@ -1,14 +1,16 @@
 // Tonightly: tap what you feel like, posters go dark until one film is left, then it plays across the front.
-import { T, facade, maker, M, bake, wallArt, say, clamp, ease, lerp, picture } from '../kit.js';
+import { T, facade, maker, M, bake, artState, reveal, say, clamp, ease, lerp, picture, VIEW } from '../kit.js';
 import { SCALE } from '../sound.js';
 import { FILMS, narrow, signsFor } from './films.js';
+import { makeFilm, shoot, target } from './studio.js';
+import { SHOWS } from './shows.js';
 
-const PW = 1.72, PH = 2.3, POS = [...[-4.5, -2.25, 0, 2.25, 4.5].map(x => [x, 6.85]), ...[-3, -1, 1, 3].map(x => [x * 1.06, 9.45])], ASK = 'WHAT SHOULD WE WATCH TONIGHT?', GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const PW = 1.86, PH = 2.42, POS = [...[-4.5, -2.25, 0, 2.25, 4.5].map(x => [x, 6.85]), ...[-3, -1, 1, 3].map(x => [x * 1.06, 9.45])], ASK = 'WHAT SHOULD WE WATCH TONIGHT?', GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const SIGN = { x: [-3.95, 0, 3.95], y: 2.75, w: 3.7, h: .98 };
 
-export function create({ sound, still, sweep }) {
-  const group = new T.Group(), wall = wallArt(80), { art, c } = wall, fixed = new T.Group(); group.add(fixed); art.u.uGain.value = 1.2;
-  const k = maker(fixed), pink = facade('#c08a76', { art }), side = facade('#8f6256'), wine = facade('#6a2f3a'), gold = new T.MeshStandardMaterial({ color: '#d1a24a', roughness: .35, metalness: .55 });
+export function create({ sound, still, sweep, gl, light }) {
+  const group = new T.Group(), art = artState(document.createElement('canvas')), fixed = new T.Group(); group.add(fixed); art.u.uGain.value = 1.75;
+  const k = maker(fixed), pink = facade('#9a6e60', { art }), side = facade('#8f6256'), wine = facade('#6a2f3a'), gold = new T.MeshStandardMaterial({ color: '#d1a24a', roughness: .35, metalness: .55 });
   k.box(12.8, 10.9, .6, pink, 0, 0, -.3); k.box(12.7, 10.8, 7.6, side, 0, 0, -4.4); k.box(9.2, 1.7, .6, pink, 0, 10.9, -.3); k.box(9.1, 1.6, 6, side, 0, 10.9, -3.6); k.box(5, 1.5, .6, pink, 0, 12.6, -.3); k.box(4.9, 1.4, 5, side, 0, 12.6, -3.1);
   for (const [w, y] of [[13.1, 10.9], [9.5, 12.6], [5.3, 14.1]]) { k.box(w, .2, 1, M.stone, 0, y - .02, -.2); } for (const s of [-1, 1]) for (const [x, y, h] of [[6.15, 5.3, 5.5], [4.35, 11.1, 1.4], [2.25, 12.8, 1.2]]) k.box(.22, h, .22, wine, s * x, y, .08); k.add(new T.TorusGeometry(.46, .09, 10, 32), gold, 0, 13.35, .08);
   /* marquee and doors */
@@ -27,34 +29,48 @@ export function create({ sound, still, sweep }) {
   const reset = (next = true) => { if (next) turn++; left = [...FILMS]; asked = []; film = null; play = 0; auto = 0; post(ASK); offer = signsFor(left, [], turn); drawSigns(); };
   const choose = a => { if (!a || film || later > 0) return; flash[Math.max(0, offer.indexOf(a))] = 1; asked.push(a); left = narrow(left, a); sound.hit({ freq: 900, q: 3, len: .05, gain: .4 }); post(a.text.toUpperCase()); offer = left.length > 1 ? signsFor(left, asked, turn) : []; setLater(); };
   let later = 0; const setLater = () => { later = still ? .001 : .55; if (still) { drawSigns(); later = 0; } if (left.length === 1 || !offer.length) { film = left[0]; play = 0; left = [film]; } };
+  /* the projected picture: nine posters, and the chosen film growing to fill the front */
+  const small = light(), reel = target(small ? 768 : 1152, small ? 530 : 794), out = target(small ? 924 : 1188, small ? 1134 : 1458, 0), flatCam = new T.OrthographicCamera(VIEW.x0, VIEW.x1, VIEW.y1, VIEW.y0, -5, 5), mix = new T.Scene(); art.tex = out.texture; art.u.uArt.value = out.texture; mix.background = new T.Color('#000');
+  const film3d = FILMS.map(f => makeFilm(SHOWS[f.title])), GRADE = `varying vec2 u;uniform sampler2D map;uniform vec4 crop;uniform float k,t,vig;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
+void main(){vec2 q=crop.xy+u*crop.zw;vec3 c=texture2D(map,q).rgb;c=c/(1.+.22*c);float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c,1.12);vec2 e=u-.5;c*=1.-vig*dot(e,e)*1.5;c*=1.+.05*(h(floor(u*420.)+floor(t*24.))-.5);gl_FragColor=vec4(c*k,1.);}`;
+  const print = map => new T.ShaderMaterial({ uniforms: { map: { value: map }, crop: { value: new T.Vector4(0, 0, 1, 1) }, k: { value: 1 }, t: { value: 0 }, vig: { value: .5 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: GRADE }), unit = new T.PlaneGeometry(1, 1), quad = (m, x, y, w, h, z) => { const o = new T.Mesh(unit, m); o.position.set(x, y, z); o.scale.set(w, h, 1); mix.add(o); return o; };
+  const title = f => picture(372, 104, (g, W, H) => { g.fillStyle = '#17131a'; g.fillRect(0, 0, W, H); g.setTransform(200, 0, 0, -200, W / 2, H / 2); const w = f.title.split(' '), cut = w.length > 2 ? Math.ceil(w.length / 2) : 9, two = w.length > cut; say(g, w.slice(0, cut).join(' '), 0, two ? .1 : -.01, .2, '#fff3d6', { max: 1.72, weight: 800 }); if (two) say(g, w.slice(cut).join(' '), 0, -.12, .2, '#fff3d6', { max: 1.72, weight: 800 }); });
+  const cards = FILMS.map((f, i) => { const [x, y] = POS[i], edge = new T.MeshBasicMaterial({ color: '#e9ddc0', transparent: true }), rt = target(small ? 280 : 372, small ? 285 : 380), pic = print(rt.texture), name = new T.MeshBasicMaterial({ map: title(f), transparent: true }); pic.uniforms.vig.value = .8; pic.transparent = true; const o = { rt, edge, pic, name, ready: false, parts: [quad(edge, x, y, PW + .13, PH + .13, 0), quad(pic, x, y + .26, PW, PH - .52, 1), quad(name, x, y - PH / 2 + .26, PW, .52, 1)] }; o.parts.forEach(q => { q.visible = false; }); return o; });
+  document.fonts?.load('800 40px Archivo').then(() => cards.forEach((q, i) => { q.name.map = title(FILMS[i]); }), () => {});
+  const screenMat = print(reel.texture), screen = quad(screenMat, 0, 9.7, 12.8, 8.83, 3), AS = 12.8 / 8.83; screen.visible = false;
+  // Posters are photographed one a frame, before the visitor arrives if possible.
+  const warm = () => { const i = cards.findIndex(q => !q.ready); if (i < 0) return false; shoot(gl, film3d[i], POSTER[i], cards[i].rt, PW / (PH - .52), 1.1); cards[i].ready = true; return true; };
   line = ASK; drawBoard(); offer = signsFor(left); drawSigns();
   const spot = p => p && p.y > SIGN.y - .75 && p.y < SIGN.y + .75 ? SIGN.x.findIndex((x, i) => offer[i] && Math.abs(p.x - x * 1.05) < 1.95) : -1;
 
-  const shape = () => { c.beginPath(); c.rect(-6.4, 5.28, 12.8, 5.62); c.rect(-4.6, 10.9, 9.2, 1.7); c.rect(-2.5, 12.6, 5, 1.5); };
-  function poster(f, i, a) { const [x, y] = POS[i]; c.save(); c.translate(x, y); c.globalAlpha = a; c.fillStyle = '#e9ddc0'; c.fillRect(-PW / 2 - .06, -PH / 2 - .06, PW + .12, PH + .12); c.beginPath(); c.rect(-PW / 2, -PH / 2, PW, PH); c.clip(); c.save(); c.translate(0, .16); c.scale(1.95, 1.95); f.scene(c, 2.2 + i * .7); c.restore(); c.fillStyle = '#17131a'; c.fillRect(-PW / 2, -PH / 2, PW, .47); const w = f.title.split(' '), cut = w.length > 2 ? Math.ceil(w.length / 2) : 9; say(c, w.slice(0, cut).join(' '), 0, -PH / 2 + (w.length > cut ? .32 : .235), .19, '#fff3d6', { max: PW - .14, weight: 800 }); if (w.length > cut) say(c, w.slice(cut).join(' '), 0, -PH / 2 + .13, .19, '#fff3d6', { max: PW - .14, weight: 800 }); c.restore(); }
   function draw() {
-    wall.clear(); const run = still ? 1.4 : time, big = film ? ease((play - 1.7) / 1.2) : 0;
-    if (big < 1) FILMS.forEach((f, i) => { const a = (1 - (dark[f.title] || 0)) * (1 - big); if (a > .01) { poster(f, i, a); if (film === f && play < 1.8) { c.strokeStyle = '#ffd98a'; c.lineWidth = .1; c.strokeRect(POS[i][0] - PW / 2 - .12, POS[i][1] - PH / 2 - .12, PW + .24, PH + .24); } } });
-    if (big > 0) { const i = FILMS.indexOf(film), [x, y] = POS[i]; c.save(); if (big < 1) { c.beginPath(); c.rect(lerp(x - PW / 2, -6.4, big), lerp(y - PH / 2, 5.28, big), lerp(PW, 12.8, big), lerp(PH, 8.82, big)); c.clip(); } shape(); c.clip(); c.translate(0, 8.7); c.scale(8.2, 8.2); film.scene(c, run); c.restore(); if (play > 3.2 || still) { const w = 7.4; c.fillStyle = '#17131ae0'; c.fillRect(-w / 2, 5.28, w, .8); say(c, `${film.title}  ${film.mins} MIN`, 0, 5.68, .46, '#fff3d6', { max: w - .4, weight: 800 }); } }
+    const big = film ? (still ? 1 : ease((play - 1.7) / 1.2)) : 0, run = still ? 4.5 : time;
+    cards.forEach((q, i) => { const f = FILMS[i], k = (1 - (dark[f.title] || 0)) * (1 - big), win = film === f; q.parts.forEach(o => { o.visible = q.ready && k > .01; }); q.pic.uniforms.k.value = k; q.name.color.setScalar(k); q.edge.color.set(win ? '#ffc85a' : hoverAsk && !hoverAsk.ok(f) ? '#6b6252' : '#e9ddc0').multiplyScalar(k); if (hoverAsk && !hoverAsk.ok(f)) { q.pic.uniforms.k.value *= .4; q.name.color.multiplyScalar(.5); } });
+    screen.visible = big > 0;
+    if (big > 0) { const i = FILMS.indexOf(film), [x, y] = POS[i], w = lerp(PW, 12.8, big), h = lerp(PH - .52, 8.83, big), a = w / h, c = screenMat.uniforms; shoot(gl, film3d[i], run, reel, AS); screen.position.set(lerp(x, 0, big), lerp(y + .26, 9.7, big), 3); screen.scale.set(w, h, 1); const cw = Math.min(1, a / AS), ch = Math.min(1, AS / a); c.crop.value.set((1 - cw) / 2, (1 - ch) / 2, cw, ch); c.t.value = time; }
+    const old = gl.getRenderTarget(); gl.setRenderTarget(out); gl.render(mix, flatCam); gl.setRenderTarget(old);
   }
+  let hold = 0, was = false, odd = false, hoverAsk = null;
   return {
-    group, half: 6.7, height: 14.4, picture: art.tex, again: { label: 'Ask again', run: () => { reset(); } }, get show() { return on ? 1.38 : 0; },
-    enter() { on = true; }, leave() { on = false; hover = -1; },
-    pointer(type, p) { const i = type === 'out' ? -1 : spot(p); if (type === 'move' && i !== hover) { hover = i; drawSigns(); } if (type === 'out' && hover >= 0) { hover = -1; drawSigns(); } if (type === 'tap') { const a = i >= 0 && offer[i]; if (auto) { const film0 = film; reset(false); later = 0; if (!film0 && a) choose(a); } else choose(a); } return i >= 0; },
+    group, warm, half: 6.7, height: 14.4, picture: art.tex, again: { label: 'Ask again', run: () => { reset(); } }, get show() { return on ? 1.38 : 0; },
+    enter() { on = true; }, leave() { on = false; hover = -1; hoverAsk = null; },
+    pointer(type, p) { const i = type === 'out' ? -1 : spot(p); if ((type === 'move' || type === 'out') && i !== hover) { hover = i; hoverAsk = i >= 0 && !film && !auto ? offer[i] : null; hold = .4; drawSigns(); } if (type === 'tap') { hoverAsk = null; const a = i >= 0 && offer[i]; if (auto) { const film0 = film; reset(false); later = 0; if (!film0 && a) choose(a); } else choose(a); } return i >= 0; },
     demo() { if (asked.length || film) return; auto = .001; sweep([[-4, 3], [-4, 3], [0, 3], [0, 8]], 7); },
-    finish() { auto = 0; if (!film) { later = 0; while (!film) { choose(offer[0]); later = 0; } drawSigns(); } if (still) { post('NOW SHOWING'); play = 9; for (const f of FILMS) dark[f.title] = 1; } },
+    finish() { auto = 0; if (!film) { later = 0; while (!film) { choose(offer[0]); later = 0; } drawSigns(); } if (still) { post(`${film.title}  ${film.mins} MIN`); play = 9; for (const f of FILMS) dark[f.title] = 1; } },
     update(dt, beam, current) {
       time += dt; const live = current && on;
       if (auto && live) { const a = auto; auto += dt; for (const at of [1.4, 3.4, 5.4, 7.4]) if (a < at && auto >= at && !film) choose(offer[0]); if (auto > 19) reset(false); }
       if (flip && flip < 90) { flip += dt; const n = Math.max(from.length, goal.length), done = flip * 26; line = Array.from({ length: n }, (_, i) => i < done - 7 ? goal[i] || ' ' : i < done ? GLYPHS[(i * 7 + Math.floor(flip * 30)) % 36] : from[i] || ' ').join(''); if (done - 7 > n) { line = goal; flip = 0; } drawBoard(); if (live && Math.floor(flip * 14) !== Math.floor((flip - dt) * 14)) sound.hit({ freq: 2200, q: 2, len: .025, gain: .12 }); }
       if (later) { later -= dt; if (later <= 0) { later = 0; drawSigns(); } } const step = Math.floor(time * 5); let gone = 0;
       for (const f of FILMS) { const want = left.includes(f) ? 0 : 1, d = dark[f.title] || 0; if (want && d === 0 && live) { if (gone++ === 0 && time > shown) { dark[f.title] = .01; shown = time + .16; sound.note(SCALE[2] / 2, { gain: .1, len: .25 }); } } else dark[f.title] = clamp(d + (want ? (d > 0 ? dt * 3 : 0) : -dt * 3)); }
-      if (film && live) { const p = play; play += dt; if (p < 1.4 && play >= 1.4) { post('NOW SHOWING'); [0, 2, 4, 7].forEach((n, i) => sound.note(SCALE[n], { delay: i * .13, gain: .24, len: 1.8 })); } }
+      if (film && live) { const p = play; play += dt; if (p < 1.4 && play >= 1.4) { post(`${film.title}  ${film.mins} MIN`); [0, 2, 4, 7].forEach((n, i) => sound.note(SCALE[n], { delay: i * .13, gain: .24, len: 1.8 })); } }
       const open = film ? ease((play - 1.2) / 1) : 0; leaves.forEach((l, i) => { l.rotation.y = (i ? 1 : -1) * open * 1.25; }); inner.color.set('#5d3a22').lerp(new T.Color('#ffd592'), open); spill.material.opacity = open * .55;
       if (on) { for (let i = 0; i < 62; i++) bulbs.setColorAt(i, BULB[still ? 1 : (i + step) % 3 ? 1 : 0]); bulbs.instanceColor.needsUpdate = true; } signs.forEach((s, i) => { flash[i] = Math.max(0, flash[i] - dt * 3); s.mesh.scale.setScalar(1 - .06 * flash[i]); });
-      const fading = FILMS.some(f => { const d = dark[f.title] || 0; return left.includes(f) ? d > 0 : d < 1; }); if (wall.tick(dt, group, live, still ? fading || (film && play < 4) : fading || !!film)) draw();
+      reveal(art.u, dt, group, live); const fading = FILMS.some(f => { const d = dark[f.title] || 0; return left.includes(f) ? d > 0 : d < 1; }), busy = still ? fading || (film && play < 4) : fading || !!film;
+      if (live && !was) hold = 1.5; was = live; hold = busy ? Math.max(hold, .4) : hold - dt; odd = !odd; if (live && (hold > 0 || !cards.every(q => q.ready)) && (odd || !light())) draw();
     },
     state: () => ({ done: !!film && play > 1.4 && !auto, left: left.length, film: film && film.title, signs: offer.map(o => o.text), play: +play.toFixed(1) }),
   };
 }
+const POSTER = [4.1, 5.1, 2.4, 4.5, 4.5, 1.4, 6.6, 2.35, 4]; // the moment each poster shows
 const BULB = [new T.Color('#ffe6ad'), new T.Color('#a8672c')];

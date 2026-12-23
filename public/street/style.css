@@ -30,6 +30,7 @@ h1{margin:0;font-weight:780;font-stretch:118%;font-size:clamp(30px,5vw,52px);lin
 dialog{border:0;padding:0;color:var(--dark);background:var(--ink);width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:#0b0e13c0}
 #panel img{width:100%;display:block;max-height:46dvh;object-fit:cover}
+#panel .reel{width:100%;display:block;aspect-ratio:8/5;max-height:46dvh;object-fit:cover;background:#0b0b0b}
 .in{padding:20px 22px 24px}
 .in h2{margin:0 0 8px;font-weight:780;font-stretch:118%;font-size:32px;line-height:1.05}
 .in p{margin:0 0 18px}
