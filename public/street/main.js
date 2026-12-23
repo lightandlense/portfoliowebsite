@@ -15,7 +15,7 @@ async function run() {
   let camX = slotX(idx), camV = 0, drag = 0, road = null, press = null, used = false, idle = 0, demoed = new Set(), shown = null, path = null, time = 0, moving = 0, warming = false, rested = 0, last = performance.now();
   const at = { x: camX - 11, y: 4 }, want = { ...at };
   const sweep = (pts, secs) => { path = { pts: [[want.x - slotX(idx), want.y], ...pts], t: 0, secs, slot: idx }; };
-  const ctx = i => ({ id: ids[i], sound, still, sweep, gl: stage.gl, light: () => stage.level > 0 || innerWidth < 700, openEntry: openPanel, openList });
+  const ctx = i => ({ id: ids[i], sound, still, sweep, gl: stage.gl, eye: () => stage.eye, light: () => stage.level > 0 || innerWidth < 700, openEntry: openPanel, openList });
   const load = { 'urban-projection': 'urban', 'gizmo-factory': 'gizmo', 'vr-synesthesia': 'vr' };
   const mods = await Promise.all(BUILDINGS.map(b => import(`./buildings/${load[b.id] || b.id}.js`)));
   list = mods.map(() => null); // built when the visitor gets close

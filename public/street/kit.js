@@ -76,7 +76,9 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const seeded = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 | 0) >>> 0) / 4294967296;
 
 // Fades projected art up when the visitor arrives and away when they leave.
-export function reveal(u, dt, group, on) { u.uX.value = group.position.x; u.uShow.value += ((on ? .75 : 0) - u.uShow.value) * Math.min(1, dt * 2.5); u.uFrom.value.set(0, 6); u.uR.value = on ? Math.min(26, u.uR.value + dt * 20) : Math.max(0, u.uR.value - dt * 16); }
+const still = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export function reveal(u, dt, group, on) { if (still) dt = 9; // no fade or sweep with reduced motion
+  u.uX.value = group.position.x; u.uShow.value += ((on ? .75 : 0) - u.uShow.value) * Math.min(1, dt * 2.5); u.uFrom.value.set(0, 6); u.uR.value = on ? Math.min(26, u.uR.value + dt * 20) : Math.max(0, u.uR.value - dt * 16); }
 
 // A picture the size of the front wall. Draw in metres: x from the middle, y up from the ground.
 export function wallArt(ppm = 70) {

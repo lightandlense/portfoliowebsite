@@ -46,7 +46,7 @@ gl_FragColor=vec4(base+c*mix(.2,.62,pud),1.);
 
   const ray = new T.Raycaster(), plane = new T.Plane(new T.Vector3(0, 0, 1), 0), v2 = new T.Vector2(), hit = new T.Vector3(), dir = new T.Vector3(), o3 = new T.Object3D();
   return {
-    scene, gl, fixed,
+    scene, gl, fixed, eye: cam.position,
     get metresPerPixel() { return 2 * halfW / innerWidth; },
     sees: (x, half) => Math.abs(x - cam.position.x) < halfW + half + 1,
     // Screen point to a point on the building line, in street metres. Below y = 0 means the road.
