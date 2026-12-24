@@ -119,7 +119,7 @@
   },
   {
    "type": "image",
-   "src": "media/gizmo-factory/toolkit-edit.jpg",
+   "src": "media/gizmo-factory/toolkit-edit.webp",
    "alt": "Gizmo Factory level editor",
    "caption": "The browser-based level editor. Every mechanic in the toolkit lives one drag away.",
    "w": 1600,

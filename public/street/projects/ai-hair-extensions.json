@@ -1,0 +1,183 @@
+{
+ "id": "ai-hair-extensions",
+ "title": "AI Hair Extensions",
+ "glance": {
+  "result": "About 10,000 catalog images delivered in 3 to 4 weeks, versus an estimated 10 to 12 months and $150K to $300K+ by photography.",
+  "role": "Built the automation pipeline",
+  "tech": "ComfyUI, Nano Banana (via API), hex color mapping, batch processing",
+  "problem": "A hair product line needed 8 styles x 50 colors x 5 lengths x 5 poses, too many for studio shoots."
+ },
+ "hero": {
+  "type": "image",
+  "src": "media/ai-hair-extensions/hair-extension-example.jpg",
+  "w": 690,
+  "h": 690
+ },
+ "body": [
+  {
+   "type": "h",
+   "text": "Project Overview"
+  },
+  {
+   "type": "p",
+   "text": "The client required a comprehensive visual catalog for a hair product line: 8 product types — including complex styles like Balayage and Ombré — across 50 color variations, 5 hair lengths, and 5 distinct poses. In a traditional setting, this demands hundreds of hours of manual styling, studio shooting, and post-production retouching."
+  },
+  {
+   "type": "p",
+   "text": "The challenge was to deliver every variation at commercial quality, on time, and within a budget that traditional photography simply could not meet."
+  },
+  {
+   "type": "h",
+   "text": "The Challenge"
+  },
+  {
+   "type": "p",
+   "text": "The core problem was a combinatorial explosion. The brief was straightforward on paper — but the numbers told a different story."
+  },
+  {
+   "type": "quote",
+   "text": "8 styles × 50 colors × 5 lengths × 5 poses = 10,000 unique assets"
+  },
+  {
+   "type": "p",
+   "text": "Physical photography at this scale is practically impossible for most budgets. It would require dozens of models or expensive wigs, hundreds of hours in the stylist's chair, and a massive post-production team to maintain color consistency across thousands of shots. A traditional execution would take 6–12 months with a budget likely exceeding six figures."
+  },
+  {
+   "type": "h",
+   "text": "The AI Solution"
+  },
+  {
+   "type": "p",
+   "text": "We built a custom automation pipeline in ComfyUI that transformed a single \"hero\" model image into the full spectrum of required variations — without stepping foot in a studio."
+  },
+  {
+   "type": "pillars",
+   "items": [
+    {
+     "title": "Color Mapping",
+     "text": "Instead of manual recoloring in post, the system used brand-provided hex references to apply hex-accurate colors directly to the model's hair — maintaining tonal depth and realism across all 50 variations."
+    },
+    {
+     "title": "Dynamic Styling",
+     "text": "The workflow procedurally adjusted hair length and applied complex patterns like Balayage and Ombré while preserving the model's identity, lighting, and background consistency throughout."
+    },
+    {
+     "title": "Automated Posing",
+     "text": "Via API integration, we generated 5 distinct poses for every color/length combination — ensuring the full catalog felt dynamic and varied rather than repetitive."
+    }
+   ]
+  },
+  {
+   "type": "image",
+   "src": "media/ai-hair-extensions/hair-length-example.webp",
+   "alt": "Hair length variation examples across 5 lengths",
+   "caption": "5 hair length variations applied procedurally — no reshooting required",
+   "w": 600,
+   "h": 502
+  },
+  {
+   "type": "image",
+   "src": "media/ai-hair-extensions/pose-examples.webp",
+   "alt": "5 distinct pose variations generated via API",
+   "caption": "5 pose variations generated per color/length combination via API integration",
+   "w": 600,
+   "h": 502
+  },
+  {
+   "type": "h",
+   "text": "Implementation"
+  },
+  {
+   "type": "specs",
+   "items": [
+    {
+     "label": "Core Model",
+     "value": "Nano Banana (via API) — high-fidelity texture and realistic hair rendering"
+    },
+    {
+     "label": "Orchestration",
+     "value": "ComfyUI — logic gates for color application and length modification"
+    },
+    {
+     "label": "Input",
+     "value": "1 source model image + 1 color swatch per variation"
+    },
+    {
+     "label": "Output",
+     "value": "High-resolution, commercially ready images via batch processing"
+    }
+   ]
+  },
+  {
+   "type": "image",
+   "src": "media/ai-hair-extensions/workflow-screenshot.webp",
+   "alt": "ComfyUI workflow pipeline screenshot",
+   "caption": "The ComfyUI automation pipeline — color mapping, length adjustment, and pose generation in a single graph",
+   "w": 1536,
+   "h": 642
+  },
+  {
+   "type": "h",
+   "text": "Impact Analysis"
+  },
+  {
+   "type": "p",
+   "text": "The transition from lens-based to AI-driven production delivered exponential gains in both speed and cost-efficiency."
+  },
+  {
+   "type": "specs",
+   "items": [
+    {
+     "label": "Production Time",
+     "value": "Traditional 10–12 months → AI 3–4 weeks (12× faster)"
+    },
+    {
+     "label": "Estimated Cost",
+     "value": "Traditional $150K–$300K+ → AI $5K–$15K (95% reduction)"
+    },
+    {
+     "label": "Styling Labor",
+     "value": "Traditional 1,000+ hours → AI 0 hours (100% eliminated)"
+    }
+   ]
+  },
+  {
+   "type": "pillars",
+   "items": [
+    {
+     "title": "Time Saved",
+     "text": "At 20 finished assets per working day (traditional), the project would require 500 working days. The AI workflow compressed this to weeks — saving an estimated 4,000+ man-hours."
+    },
+    {
+     "title": "Perfect Consistency",
+     "text": "Unlike physical shoots where lighting and hair placement shift between sessions, the AI workflow guaranteed 100% consistency in model features and background across all 10,000 frames."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Key Takeaways"
+  },
+  {
+   "type": "takeaways",
+   "items": [
+    {
+     "num": "01",
+     "title": "Infinite Scalability",
+     "text": "Adding a 51st color or a 6th hair length now takes minutes — not another studio booking."
+    },
+    {
+     "num": "02",
+     "title": "Specification Over Capture",
+     "text": "We moved from \"capturing\" reality to \"generating\" specifications. Balayage and Ombré patterns now match brand guidelines perfectly, every time."
+    },
+    {
+     "num": "03",
+     "title": "Market Velocity",
+     "text": "The client can now launch entire seasonal catalogs in the time it previously took to book a single model."
+    }
+   ]
+  }
+ ],
+ "links": []
+}

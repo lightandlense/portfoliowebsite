@@ -1,0 +1,220 @@
+{
+ "id": "urban-projection",
+ "title": "Urban Projection",
+ "glance": {
+  "result": "Five mural sites in downtown Colorado Springs were projection mapped in one six-hour window with no structural changes to any site.",
+  "role": "Self-initiated, 2-person team",
+  "tech": "Projection mapping, After Effects, portable projector rig, AI-assisted assets (one part of Site 04)",
+  "problem": "Mid-sized cities see projection mapping as complex, risky and costly, and there was no local precedent to prove otherwise."
+ },
+ "hero": {
+  "type": "image",
+  "src": "media/urban-projection/butterflies.webp",
+  "w": 1600,
+  "h": 786
+ },
+ "body": [
+  {
+   "type": "p",
+   "text": "A multi-site projection mapping feasibility study across five mural surfaces in downtown Colorado Springs — deployed by a two-person team within a single six-hour window, with zero structural modification to any site."
+  },
+  {
+   "type": "youtube",
+   "id": "UVEOhV4b6XM",
+   "caption": "Site 01 — live activation, downtown Colorado Springs",
+   "thumb": {
+    "src": "media/urban-projection/yt-UVEOhV4b6XM.jpg",
+    "w": 1280,
+    "h": 720
+   }
+  },
+  {
+   "type": "h",
+   "text": "Project Overview"
+  },
+  {
+   "type": "p",
+   "text": "Five independent projection mapping installations were deployed across existing murals in downtown Colorado Springs within a single six-hour window. The project was self-initiated — a controlled feasibility demonstration rather than a commissioned event."
+  },
+  {
+   "type": "p",
+   "text": "The objective was to validate rapid deployment, operational efficiency, and scalable creative production using existing architectural surfaces. Rather than waiting for a brief, the initiative proactively demonstrated what programmable public art could look like at city scale. A smaller projection-mapped piece was also integrated into a New Year's Eve civic celebration, confirming compatibility within structured municipal event environments."
+  },
+  {
+   "type": "h",
+   "text": "The Challenge"
+  },
+  {
+   "type": "p",
+   "text": "The primary barrier was not technical execution — it was perception. Projection mapping is consistently viewed by mid-sized cities as logistically complex, high-risk, and budget-prohibitive. Without a local precedent, immersive activation remains theoretical for civic and commercial decision-makers."
+  },
+  {
+   "type": "quote",
+   "text": "No local precedent = no budget allocation = no activation",
+   "sub": "Break the loop. Build the proof."
+  },
+  {
+   "type": "p",
+   "text": "The challenge was to eliminate that uncertainty by proving deployment feasibility under real-world conditions — active streets, existing surfaces, live urban environment — without waiting for permission or commission."
+  },
+  {
+   "type": "h",
+   "text": "Strategic Solution"
+  },
+  {
+   "type": "p",
+   "text": "A lightweight, software-first production model was developed to minimize physical infrastructure while maximizing scalability and documentation value."
+  },
+  {
+   "type": "pillars",
+   "items": [
+    {
+     "title": "Creative Pipeline",
+     "text": "~4 weeks of creative development using After Effects-based animation across five distinct mural surfaces. AI-assisted assets were used for one portion of Site 04 (We Are In This Together) only; the other four murals use no generative AI."
+    },
+    {
+     "title": "Lean Deployment",
+     "text": "A portable projection system built for rapid setup and teardown, operated by two people across five unique locations — no fabrication, no staging crew, no structural modification to any site."
+    },
+    {
+     "title": "Digital Canvas",
+     "text": "By leveraging existing murals as projection surfaces, static architecture was transformed into temporary programmable media — maximizing visual impact at near-zero infrastructure cost."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Implementation"
+  },
+  {
+   "type": "specs",
+   "items": [
+    {
+     "label": "Creative",
+     "value": "After Effects animation and compositing (AI-assisted assets in one portion of Site 04 only)"
+    },
+    {
+     "label": "Operations",
+     "value": "Portable projection system — rapid setup and teardown, 2-person execution team"
+    },
+    {
+     "label": "Input",
+     "value": "Existing architectural mural surfaces + original motion content"
+    },
+    {
+     "label": "Output",
+     "value": "5 fully realized installations documented in vertical and horizontal formats for portfolio and civic presentation"
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "All Five Sites"
+  },
+  {
+   "type": "p",
+   "text": "Each location presented a distinct mural surface and spatial context. All five were activated within the same evening window."
+  },
+  {
+   "type": "youtube-grid",
+   "items": [
+    {
+     "id": "zUIReR9ckJ8",
+     "label": "Site 02",
+     "thumb": {
+      "src": "media/urban-projection/yt-zUIReR9ckJ8.jpg",
+      "w": 1280,
+      "h": 720
+     }
+    },
+    {
+     "id": "D8kUmybstMA",
+     "label": "Site 03",
+     "thumb": {
+      "src": "media/urban-projection/yt-D8kUmybstMA.jpg",
+      "w": 1280,
+      "h": 720
+     }
+    },
+    {
+     "id": "gVnhbEdxMCg",
+     "label": "Site 04",
+     "thumb": {
+      "src": "media/urban-projection/yt-gVnhbEdxMCg.jpg",
+      "w": 1280,
+      "h": 720
+     }
+    },
+    {
+     "id": "ASF4NTmzxyk",
+     "label": "Site 05",
+     "thumb": {
+      "src": "media/urban-projection/yt-ASF4NTmzxyk.jpg",
+      "w": 1280,
+      "h": 720
+     }
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Operational Impact"
+  },
+  {
+   "type": "p",
+   "text": "The initiative successfully demonstrated four capabilities that matter to future civic and commercial partners."
+  },
+  {
+   "type": "pillars",
+   "items": [
+    {
+     "title": "Multi-Site Scalability",
+     "text": "Five locations activated in one evening validates repeatability for larger event rollouts across an entire city block or district."
+    },
+    {
+     "title": "Infrastructure Efficiency",
+     "text": "No LED walls, scenic builds, or permanent alterations. Existing architecture becomes the medium — the city is the stage."
+    },
+    {
+     "title": "Lean Execution",
+     "text": "Two operators executed full deployment without additional crew, fabrication, or staging infrastructure — a fraction of traditional public activation overhead."
+    },
+    {
+     "title": "Content Flexibility",
+     "text": "All projection content is digitally adaptable. Seasonal events, civic celebrations, brand overlays — marginal cost for content updates is significantly lower than physical redesign."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Key Takeaways"
+  },
+  {
+   "type": "takeaways",
+   "items": [
+    {
+     "num": "01",
+     "title": "Feasibility Proven",
+     "text": "Multi-location projection mapping can be executed efficiently within downtown Colorado Springs under real-world urban conditions — the proof now exists on camera."
+    },
+    {
+     "num": "02",
+     "title": "Repeatable Framework",
+     "text": "The deployment model supports direct expansion into scheduled civic programming, festival integration, and sponsored events — the infrastructure and pipeline already exist."
+    },
+    {
+     "num": "03",
+     "title": "Foundation for Growth",
+     "text": "This pilot establishes a blueprint for future activations incorporating audience metrics, business partnerships, and structured event promotion — built on a deployment model that has already been tested in the field."
+    }
+   ]
+  }
+ ],
+ "links": [
+  {
+   "kind": "watch",
+   "label": "Watch on YouTube",
+   "url": "https://www.youtube.com/watch?v=UVEOhV4b6XM"
+  }
+ ]
+}

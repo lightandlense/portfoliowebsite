@@ -1,0 +1,164 @@
+{
+ "id": "callitin",
+ "title": "Callitin",
+ "glance": {
+  "result": "A mobile-first invoicing app for iOS and Android that sends a PDF invoice from a phone in under a minute.",
+  "role": "Designed and built the app",
+  "tech": "React Native, Expo, Supabase, RevenueCat, dinero.js, Zod",
+  "problem": "Freelancers lose hours to desktop-first invoicing tools built for accountants."
+ },
+ "hero": {
+  "type": "image",
+  "src": "media/callitin/feature-graphic.jpg",
+  "w": 1376,
+  "h": 768
+ },
+ "body": [
+  {
+   "type": "h",
+   "text": "The Problem"
+  },
+  {
+   "type": "p",
+   "text": "Freelancers don't want to spend time on invoicing — they want to get paid. Most invoicing tools are desktop-first, built for accountants, and overkill for someone who sends 5–10 invoices a month. The friction of logging in, navigating dashboards, and formatting PDFs manually adds up to hours lost every month on admin that should take seconds."
+  },
+  {
+   "type": "p",
+   "text": "Callitin is mobile-first by design. Add a client, describe the work, and send a professional PDF invoice — all from your phone, in under a minute."
+  },
+  {
+   "type": "h",
+   "text": "Core Features"
+  },
+  {
+   "type": "pillars",
+   "items": [
+    {
+     "title": "Speech-to-Text Input",
+     "text": "Dictate line items, client names, and notes instead of typing. Built for invoicing on the go — finish a job, bill for it before you've packed up."
+    },
+    {
+     "title": "PDF Generation",
+     "text": "Every invoice exports as a polished, professional PDF instantly. Share directly via email or messaging — no desktop required, no extra steps."
+    },
+    {
+     "title": "Client Management",
+     "text": "Save client profiles so repeat invoicing takes seconds. Full invoice history per client — always know what's been sent, paid, or outstanding."
+    }
+   ]
+  },
+  {
+   "type": "image-row",
+   "items": [
+    {
+     "src": "media/callitin/photo-mar-26-2026-8-42-18-am.jpg",
+     "alt": "Callitin invoice creation form with client details and line items",
+     "caption": "Creating an invoice — client profile, line items, and totals in a single screen",
+     "w": 1206,
+     "h": 2622
+    },
+    {
+     "src": "media/callitin/photo-mar-26-2026-8-42-41-am.jpg",
+     "alt": "Callitin invoice preview ready to send",
+     "caption": "Review and send — polished PDF invoice ready to share in one tap",
+     "w": 1206,
+     "h": 2622
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Technical Foundation"
+  },
+  {
+   "type": "specs",
+   "items": [
+    {
+     "label": "Framework",
+     "value": "React Native + Expo — single codebase for iOS, Android, and Web"
+    },
+    {
+     "label": "Backend",
+     "value": "Supabase — PostgreSQL database, auth, storage, and edge functions"
+    },
+    {
+     "label": "Routing",
+     "value": "Expo Router — file-based navigation with auth, onboarding, and invoice flows"
+    },
+    {
+     "label": "Validation",
+     "value": "React Hook Form + Zod — type-safe form handling with real-time validation"
+    },
+    {
+     "label": "Money Handling",
+     "value": "dinero.js — cents-based arithmetic to prevent floating point errors on invoices"
+    },
+    {
+     "label": "Subscriptions",
+     "value": "RevenueCat — cross-platform subscription management with App Store + Play Store integration"
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Design Philosophy"
+  },
+  {
+   "type": "pillars",
+   "items": [
+    {
+     "title": "Mobile-First, Always",
+     "text": "Every screen was designed for one-handed use on a phone. The invoice creation flow was stress-tested for the scenario where you're standing outside a client's door — not sitting at a desk."
+    },
+    {
+     "title": "Financial Precision",
+     "text": "Invoicing apps that round wrong or miscalculate tax destroy trust. Callitin uses integer arithmetic throughout — every calculation happens in cents, then formats for display. No surprises."
+    }
+   ]
+  },
+  {
+   "type": "image-row",
+   "items": [
+    {
+     "src": "media/callitin/photo-mar-26-2026-8-44-43-am.jpg",
+     "alt": "Callitin dashboard showing outstanding invoices and recent activity",
+     "caption": "Dashboard — outstanding balance and recent activity at a glance",
+     "w": 1206,
+     "h": 2622
+    },
+    {
+     "src": "media/callitin/photo-mar-26-2026-8-44-34-am.jpg",
+     "alt": "Callitin clients list with invoice history per client",
+     "caption": "Client management — every contact saved with full invoice history",
+     "w": 1206,
+     "h": 2622
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Key Takeaways"
+  },
+  {
+   "type": "takeaways",
+   "items": [
+    {
+     "num": "01",
+     "title": "Constraint as Design",
+     "text": "Limiting the scope to invoicing — not accounting, not tax, not payroll — kept the app fast, focused, and learnable in minutes. Freelancers don't need QuickBooks. They need to get paid."
+    },
+    {
+     "num": "02",
+     "title": "Cross-Platform Without Compromise",
+     "text": "Building with Expo meant shipping to iOS and Android from one codebase without sacrificing native feel. RevenueCat unified subscription logic across both stores — no duplicated billing code."
+    },
+    {
+     "num": "03",
+     "title": "The Voice Input Bet",
+     "text": "Speech-to-text for invoicing was an unconventional call. For field-based freelancers — contractors, photographers, cleaners — it turned out to be the feature that made the app feel native to how they actually work."
+    }
+   ]
+  }
+ ],
+ "links": []
+}

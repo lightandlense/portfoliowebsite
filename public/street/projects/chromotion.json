@@ -1,0 +1,362 @@
+{
+ "id": "chromotion",
+ "title": "Chromotion",
+ "glance": {
+  "result": "A scan-to-life pipeline now powers coloring installations like Draw A Fish and Color A Plane. Dino Aqua is a 3D take on the same idea.",
+  "role": "Designed and built the pipeline",
+  "tech": "Python, OpenCV, ArUco markers, Pixi.js, browser kiosk",
+  "problem": "Make a child's crayon colors on paper show up live on an animated subject, without asking them to do anything precise.",
+  "broke": "Sprite-cut dinosaur legs looked stiff and bent when the head turned, and fins half-froze. Skeletal mesh skinning with per-leg bones fixed both."
+ },
+ "hero": {
+  "type": "video",
+  "src": "media/chromotion/plane-demo.mp4",
+  "w": 1280,
+  "h": 598
+ },
+ "body": [
+  {
+   "type": "p",
+   "text": "Color a printed template with crayons. Hold it up to the camera. Watch it come alive on screen — painted in your exact colors, pulled from the paper in real time."
+  },
+  {
+   "type": "h",
+   "text": "Project Overview"
+  },
+  {
+   "type": "p",
+   "text": "Chromotion is the pipeline behind three coloring-to-life installations. Visitors receive a printed template — ArUco registration markers in each corner — and color it however they want. When they hold it up to the camera, a computer vision pipeline reads the color of each region, maps it to the matching part, and applies the colors to a real-time animated scene. The subject comes alive on screen wearing exactly what was drawn on the paper."
+  },
+  {
+   "type": "p",
+   "text": "The scanning pipeline auto-discovers new templates dropped into its folder — adding a new subject requires no config changes."
+  },
+  {
+   "type": "p",
+   "text": "Draw A Fish and Color A Plane run the same scan-to-life pipeline. A third build, Dino Aqua, is a 3D take on the same idea (print, color, scan, it comes alive), made fresh as a concept for Adobe Aqua. Screenshots and clips below are from those builds."
+  },
+  {
+   "type": "p",
+   "text": "Dino Aqua is a 3D paint-your-plush-dino app for kids, iPad first, made as a concept for Adobe Aqua. Pick a stego, triceratops or T-rex, rotate it and paint right on the 3D model (or a flat side view), press Done, and it hatches out of a stitched plush egg into a felt toy world with felt trees, a felt volcano, drifting clouds and twinkling stars at night. Tap the ground to drop food and the dinos walk over to eat. Or print a coloring page, color it with crayons, scan it with the iPad, and the colors land on the 3D dino."
+  },
+  {
+   "type": "h",
+   "text": "Color A Plane: Built for a Museum Floor"
+  },
+  {
+   "type": "p",
+   "text": "Color A Plane (formerly Draw A Plane) grew into a full museum build, demoed for the National Museum of World War II Aviation in Colorado Springs. Kids color one of eight WWII planes from the museum’s own collection, scan it, and watch it take off down a runway or a carrier deck, fly in formation, and land back when its time is up, trailing smoke in the colors they used."
+  },
+  {
+   "type": "p",
+   "text": "I built the P-38, B-25, TBM, SBD, P-47 and SB2C models myself in Blender by script, so every plane has a spinning propeller per engine, a separate canopy and clean panel lines for the coloring page. There are three worlds: Pacific islands, a Colorado Springs airfield with the real Front Range and Pikes Peak from elevation data plus Garden of the Gods and the Kissing Camels, and an English countryside airstrip with a stone village and church. A staff page sets flight time, how many planes fly at once, opening hours, branding and which planes and scenes are on offer. It runs offline and keeps going if the camera drops out."
+  },
+  {
+   "type": "h",
+   "text": "The Challenge"
+  },
+  {
+   "type": "p",
+   "text": "Coloring is one of the oldest creative acts. Screens are everywhere. Getting the two to actually talk to each other — so that the crayon marks on the paper become real attributes of something that moves — is harder than it looks."
+  },
+  {
+   "type": "quote",
+   "text": "Paper + crayon = static. Paper + camera + code = alive.",
+   "sub": "Make the coloring matter. Make it move."
+  },
+  {
+   "type": "p",
+   "text": "Color extraction had to tolerate crayon texture, uneven lighting, and imprecise coloring within region boundaries. Registration had to work without asking the user to do anything precise. The whole pipeline had to run fast enough that the result felt instant."
+  },
+  {
+   "type": "h",
+   "text": "How It Works"
+  },
+  {
+   "type": "p",
+   "text": "Three steps. No instructions needed."
+  },
+  {
+   "type": "pillars",
+   "items": [
+    {
+     "title": "Color the Template",
+     "text": "Visitors receive a printed template with ArUco registration markers in each corner. They color it with any crayons or markers. No rules about staying inside the lines."
+    },
+    {
+     "title": "Scan and Extract",
+     "text": "The camera detects the ArUco markers and corrects for tilt and distance. Computer vision samples each region and extracts the dominant color. The result is a color map tied to the subject's parts."
+    },
+    {
+     "title": "Bring to Life",
+     "text": "The color map is sent to the real-time scene. Each part updates to match — the subject comes alive wearing exactly what was colored on the paper."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Color It Yourself"
+  },
+  {
+   "type": "p",
+   "text": "The coloring page is the same idea across all three builds: pick a species, pick colors, no rules about staying inside the lines."
+  },
+  {
+   "type": "image-row",
+   "items": [
+    {
+     "src": "media/chromotion/dino-aqua-paint.jpg",
+     "alt": "Dino Aqua painting a plush triceratops on the 3D model",
+     "caption": "Dino Aqua",
+     "w": 1180,
+     "h": 820
+    },
+    {
+     "src": "media/chromotion/fish-coloring.jpg",
+     "alt": "Draw A Fish online coloring page",
+     "caption": "Draw A Fish",
+     "w": 1280,
+     "h": 618
+    },
+    {
+     "src": "media/chromotion/plane-coloring.jpg",
+     "alt": "Color A Plane online coloring page",
+     "caption": "Color A Plane",
+     "w": 1280,
+     "h": 610
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Print It Instead"
+  },
+  {
+   "type": "p",
+   "text": "The original, kiosk-friendly path: a printable sheet with a scan code, colored with real crayons or markers."
+  },
+  {
+   "type": "image-row",
+   "items": [
+    {
+     "src": "media/chromotion/dino-aqua-printable.jpg",
+     "alt": "Dino Aqua printable triceratops coloring page with corner markers and scan code",
+     "caption": "Dino Aqua",
+     "w": 1200,
+     "h": 928
+    },
+    {
+     "src": "media/chromotion/fish-printable.jpg",
+     "alt": "Draw A Fish printable coloring sheet with scan code",
+     "caption": "Draw A Fish",
+     "w": 818,
+     "h": 1032
+    },
+    {
+     "src": "media/chromotion/plane-printable.jpg",
+     "alt": "Color A Plane printable coloring sheet with scan code",
+     "caption": "Color A Plane",
+     "w": 1050,
+     "h": 790
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Where It Went Next"
+  },
+  {
+   "type": "p",
+   "text": "Same registration + scan pipeline, different worlds: a felt toy world, an aquarium, and WWII skies."
+  },
+  {
+   "type": "image-row",
+   "items": [
+    {
+     "src": "media/chromotion/dino-aqua-habitat.jpg",
+     "alt": "Dino Aqua felt toy world with a plush stegosaurus",
+     "caption": "Dino Aqua",
+     "w": 1180,
+     "h": 820
+    },
+    {
+     "src": "media/chromotion/fish-screenshot.jpg",
+     "alt": "Draw A Fish aquarium with scanned sea creatures",
+     "caption": "Draw A Fish — shared globally",
+     "w": 1600,
+     "h": 748
+    },
+    {
+     "src": "media/chromotion/plane-pacific.jpg",
+     "alt": "Color A Plane carrier scene with scanned WWII planes over tropical islands",
+     "caption": "Color A Plane",
+     "w": 1280,
+     "h": 560
+    }
+   ]
+  },
+  {
+   "type": "p",
+   "text": "Three scenes, switchable from the staff page:"
+  },
+  {
+   "type": "image-row",
+   "items": [
+    {
+     "src": "media/chromotion/plane-pacific.jpg",
+     "alt": "Color A Plane Pacific scene: scanned planes over tropical islands and a carrier",
+     "caption": "Pacific islands",
+     "w": 1280,
+     "h": 560
+    },
+    {
+     "src": "media/chromotion/plane-colorado.jpg",
+     "alt": "Color A Plane Colorado Springs scene with Pikes Peak built from elevation data",
+     "caption": "Colorado Springs: Pikes Peak, Garden of the Gods",
+     "w": 1280,
+     "h": 560
+    },
+    {
+     "src": "media/chromotion/plane-england.jpg",
+     "alt": "Color A Plane English countryside airstrip with patchwork fields",
+     "caption": "English countryside",
+     "w": 1280,
+     "h": 560
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "In Action"
+  },
+  {
+   "type": "video-grid",
+   "items": [
+    {
+     "src": "media/chromotion/dino-aqua-demo.mp4",
+     "label": "Dino Aqua",
+     "caption": "Paint a plush dino, watch it hatch, then feed it.",
+     "w": 1280,
+     "h": 800
+    },
+    {
+     "src": "media/chromotion/fish-demo.mp4",
+     "label": "Draw A Fish",
+     "caption": "Scanned sea creatures swimming a projected aquarium — synced globally, so fish scanned anywhere in the world swim in too.",
+     "w": 1280,
+     "h": 598
+    },
+    {
+     "src": "media/chromotion/plane-demo.mp4",
+     "label": "Color A Plane",
+     "caption": "Scanned WWII planes taking off from a carrier.",
+     "w": 1280,
+     "h": 598
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "What Broke"
+  },
+  {
+   "type": "p",
+   "text": "Getting a flat crayon drawing to drive, walk and swim took more rounds than the scanning did."
+  },
+  {
+   "type": "pillars",
+   "items": [
+    {
+     "title": "Wheels Off the Car",
+     "text": "In the original car version, once the wheels started rolling they would not stay lined up with the car bodies. The same kind of problem, moving parts drifting off the body, came back with the dinosaurs and the fish."
+    },
+    {
+     "title": "Stiff Dinosaur Legs",
+     "text": "My first rig cut the legs into separate sprites that swung like paper dolls, and turning the head bent the tops of the legs. I switched to skeletal mesh skinning: the whole drawing is one image stretched over bones, and each leg only listens to its own bones."
+    },
+    {
+     "title": "Half-Moving Fins",
+     "text": "Fins are cut out of the drawing so they can flap. When a cutout clipped a thin vein line, half the fin moved and half stayed frozen. Every fin outline now has to enclose every line of ink in that fin."
+    },
+    {
+     "title": "A Pixi.js Crash",
+     "text": "Cleaning up an old mesh by destroying its texture broke the next mesh Pixi.js built, and it took three debugging rounds to find. The fix was to let Pixi handle the cleanup."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Implementation"
+  },
+  {
+   "type": "specs",
+   "items": [
+    {
+     "label": "Color Extraction",
+     "value": "Python + OpenCV. Per-region sampling with percentile-based color selection to handle crayon texture and edge noise."
+    },
+    {
+     "label": "Registration",
+     "value": "ArUco markers at all four corners. Perspective correction handles tilt, distance, and hand tremor without user effort."
+    },
+    {
+     "label": "Rendering",
+     "value": "Pixi.js sprite scene. Each part is a separate sprite layer — colors swap without re-rendering the full scene."
+    },
+    {
+     "label": "Server",
+     "value": "Python HTTP server auto-discovers new templates by folder name. Adding a new subject requires no config changes."
+    },
+    {
+     "label": "Hardware",
+     "value": "Any USB camera, any display. Runs in a browser tab. Kiosk mode needs no native install on the host machine."
+    },
+    {
+     "label": "Sibling Builds",
+     "value": "Draw A Fish and Color A Plane both run this exact pipeline: swap the template art, the pipeline doesn't change. Dino Aqua is a 3D concept for Adobe Aqua built fresh on the same idea: Three.js + Vite, GPU paint projected into the model's UV texture, coloring pages scanned with corner markers + QR (jsQR), a homography and per-texel side-camera projection. The dinos are rigged Blender models with walk, idle, turn and hop clips."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Key Takeaways"
+  },
+  {
+   "type": "takeaways",
+   "items": [
+    {
+     "num": "01",
+     "title": "The Paper Is the Input Device",
+     "text": "Removing the touchscreen from the equation changes who can participate. A three-year-old with a red crayon has the same access as anyone else. The coloring sheet is the controller."
+    },
+    {
+     "num": "02",
+     "title": "Registration Without Effort",
+     "text": "ArUco markers handle all the geometry correction invisibly. Visitors never align anything, hold anything still, or follow any instruction about distance or angle. The system compensates for all of it."
+    },
+    {
+     "num": "03",
+     "title": "Extensible by Design",
+     "text": "The pipeline discovers new templates by folder — dropping in a new subject requires no config edits. Draw A Fish and Color A Plane are proof: same scan-and-render core, entirely different worlds."
+    }
+   ]
+  }
+ ],
+ "links": [
+  {
+   "kind": "live",
+   "label": "Dino Aqua",
+   "url": "https://dino-aqua.vercel.app"
+  },
+  {
+   "kind": "live",
+   "label": "Draw A Fish",
+   "url": "https://draw-a-fish-mu.vercel.app/welcome.html"
+  },
+  {
+   "kind": "live",
+   "label": "Color A Plane",
+   "url": "https://draw-a-plane.vercel.app/welcome.html"
+  }
+ ]
+}

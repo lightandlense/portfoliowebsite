@@ -1,0 +1,195 @@
+{
+ "id": "color-the-collection",
+ "title": "Color the Collection",
+ "glance": {
+  "result": "A working prototype: three famous paintings that come alive in the colors of a scanned page.",
+  "role": "Concept, direction and build",
+  "tech": "Three.js, WebGL shaders, computer vision, optical flow, AI-assisted line art",
+  "problem": "Give a museum coloring sheet somewhere to go, without losing the painter's brushwork.",
+  "broke": "Tilted photos put colors in the wrong areas. A whole-photo search for the corner squares fixed the three tilted test photos."
+ },
+ "hero": {
+  "type": "video",
+  "src": "media/color-the-collection/ctc-demo.mp4",
+  "w": 1280,
+  "h": 720
+ },
+ "body": [
+  {
+   "type": "p",
+   "text": "Color a page of a famous painting. Scan it. The painting comes alive in your colors, and the painter's own brushwork stays on top."
+  },
+  {
+   "type": "h",
+   "text": "The Idea"
+  },
+  {
+   "type": "p",
+   "text": "Museums already hand out coloring sheets of their collections. This prototype gives the sheet somewhere to go: The Starry Night swirls, the figure in The Scream wails while two men stroll behind it, and the Mona Lisa looks around and winks, all wearing the colors from the page."
+  },
+  {
+   "type": "p",
+   "text": "The colored pages in the video are computer-made test pages, so the pipeline could be checked against known colors."
+  },
+  {
+   "type": "video-grid",
+   "items": [
+    {
+     "src": "media/color-the-collection/ctc-demo.mp4",
+     "label": "Demo",
+     "caption": "The page is colored, then the painting takes on its colors.",
+     "w": 1280,
+     "h": 720
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "The Gallery Wall"
+  },
+  {
+   "type": "p",
+   "text": "Every scanned page hangs on a gallery wall. Each piece slides in on its wire in a frame shaped for its painting, the oldest one lifts out, and all of them keep moving in their own colors. Each painting is shown here in five different crayon palettes."
+  },
+  {
+   "type": "video-grid",
+   "items": [
+    {
+     "src": "media/color-the-collection/ctc-gallery.mp4",
+     "label": "Gallery",
+     "caption": "Nine colored pages arrive one after another. These are computer-made test pages.",
+     "w": 960,
+     "h": 540
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "The Pages"
+  },
+  {
+   "type": "image-row",
+   "items": [
+    {
+     "src": "media/color-the-collection/ctc-starry-page.jpg",
+     "alt": "The Starry Night coloring page",
+     "caption": "The Starry Night",
+     "w": 900,
+     "h": 696
+    },
+    {
+     "src": "media/color-the-collection/ctc-scream-page.jpg",
+     "alt": "The Scream coloring page",
+     "caption": "The Scream",
+     "w": 900,
+     "h": 1164
+    },
+    {
+     "src": "media/color-the-collection/ctc-mona-page.jpg",
+     "alt": "Mona Lisa coloring page",
+     "caption": "Mona Lisa",
+     "w": 900,
+     "h": 1164
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "In Color"
+  },
+  {
+   "type": "image-row",
+   "items": [
+    {
+     "src": "media/color-the-collection/ctc-starry-kid.jpg",
+     "alt": "The Starry Night in test colors",
+     "caption": "The sky still moves along Van Gogh's strokes",
+     "w": 900,
+     "h": 712
+    },
+    {
+     "src": "media/color-the-collection/ctc-scream-kid.jpg",
+     "alt": "The Scream in test colors",
+     "caption": "Sky, bridge and each figure keep their own colors",
+     "w": 700,
+     "h": 892
+    },
+    {
+     "src": "media/color-the-collection/ctc-mona-kid.jpg",
+     "alt": "Mona Lisa in test colors",
+     "caption": "Colors follow her face as it turns",
+     "w": 700,
+     "h": 1042
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "How It Works"
+  },
+  {
+   "type": "pillars",
+   "items": [
+    {
+     "title": "Find the Page",
+     "text": "A QR code names the painting and four corner squares straighten the photo, so a tilted page still lines up."
+    },
+    {
+     "title": "Read the Colors",
+     "text": "Each area gets its average crayon color. Areas left white keep the painting's own color."
+    },
+    {
+     "title": "Keep the Painter",
+     "text": "The light and dark of the original brushwork is laid back over the new colors, then the whole painting moves."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "What Broke"
+  },
+  {
+   "type": "pillars",
+   "items": [
+    {
+     "title": "Colors in the Wrong Place",
+     "text": "On a tilted photo the small QR code alone pushed colors into the wrong areas. The scanner now looks for the corner squares across the whole photo and asks for a retake if it cannot find them."
+    },
+    {
+     "title": "A Face It Could Not See",
+     "text": "The face tracker did not recognize a brightly colored Mona Lisa. Finding the face on the original painting and carrying the colors along fixed it."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Implementation"
+  },
+  {
+   "type": "specs",
+   "items": [
+    {
+     "label": "Starry Night and Scream",
+     "value": "Three.js shaders that move the painting's own pixels, in seamless loops"
+    },
+    {
+     "label": "Mona Lisa",
+     "value": "One AI-animated clip made once; a shader carries the colors onto every frame with precomputed optical flow, live in the browser"
+    },
+    {
+     "label": "Gallery wall",
+     "value": "Three.js room with carved frames sized to each painting; each frame runs its own painting page"
+    },
+    {
+     "label": "Page art",
+     "value": "AI-assisted line art, matched to public domain paintings"
+    },
+    {
+     "label": "Status",
+     "value": "Prototype. Not yet tested with visitors."
+    }
+   ]
+  }
+ ],
+ "links": []
+}

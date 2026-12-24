@@ -1,0 +1,223 @@
+{
+ "id": "conversational-avatar",
+ "title": "Conversational Avatar",
+ "glance": {
+  "result": "A talking face that answers live with no per-minute cost, running on one local graphics card and projected on a real tree.",
+  "role": "Designed and built it",
+  "tech": "Pipecat, Whisper, Llama 3.1 via Ollama, Kokoro TTS, Three.js, Blender",
+  "problem": "A client asked for a talking tree, and hosted avatar services charge by the minute and keep the character on their servers.",
+  "broke": "Getting it to run remotely from a laptop while my main tower does the heavy work, and tuning the lip movement until the mouth matched the words."
+ },
+ "hero": {
+  "type": "image",
+  "src": "media/conversational-avatar/tree.jpg",
+  "position": "50% 30%",
+  "w": 1417,
+  "h": 758
+ },
+ "body": [
+  {
+   "type": "p",
+   "text": "A face you can talk to out loud. It listens, thinks, answers in its own voice, moves its mouth in sync and blinks and glances like it is paying attention. Not a recording: every reply is made live. The face can be projected onto a real tree, fitted onto a mannequin, or floated in glass as a Pepper's Ghost from an iPhone."
+  },
+  {
+   "type": "youtube",
+   "id": "ZD4OUnMhcJ4",
+   "caption": "Mossbeard projected on a real tree, talking live",
+   "thumb": {
+    "src": "media/conversational-avatar/yt-ZD4OUnMhcJ4.jpg",
+    "w": 1280,
+    "h": 720
+   }
+  },
+  {
+   "type": "h",
+   "text": "Why I Built It"
+  },
+  {
+   "type": "p",
+   "text": "It started when a client asked if I could make a tree talk. Hosted avatar services charge by the minute and keep the character on someone else's servers, so I built my own: everything runs on one local graphics card, with no per-minute cost and full control over the face, the voice and the personality."
+  },
+  {
+   "type": "h",
+   "text": "How It Works"
+  },
+  {
+   "type": "pillars",
+   "items": [
+    {
+     "title": "Listen",
+     "text": "The microphone feeds voice activity detection and a turn detector that waits for you to actually finish, then Whisper speech-to-text on the GPU. The mic is muted while the character speaks, so it never hears itself."
+    },
+    {
+     "title": "Think",
+     "text": "A local Llama 3.1 model plays the character from a written persona: an old forest guardian, a shop-window mannequin, a trio of pumpkins. Replies are kept to one or two spoken sentences, never lists or stage directions."
+    },
+    {
+     "title": "Speak",
+     "text": "Kokoro text-to-speech generates the voice, optionally run through an \"ancient\" filter (slower, deeper, a sub-octave and a creak). Word timings drive the mouth shapes on a rigged 3D head in the browser, so the lips land on the words."
+    }
+   ]
+  },
+  {
+   "type": "quote",
+   "text": "Speech-to-text about 50 ms. First sentence from the model about 210 ms. First audio about 140 ms.",
+   "sub": "Measured on one RTX 4090, all local."
+  },
+  {
+   "type": "h",
+   "text": "One Head, Many Characters"
+  },
+  {
+   "type": "p",
+   "text": "Every human-style character shares one rigged head with swappable parts: 24 skins (real and fantasy), hair, brows, facial hair, nose shapes and 12 pupil types from round to goat to cuttlefish. Mossbeard, the bark-faced forest guardian, is a shape on that same head. Flat characters like the pumpkins are 2D cutouts that share one voice cast and take turns talking."
+  },
+  {
+   "type": "image",
+   "src": "media/conversational-avatar/cast.jpg",
+   "alt": "Four characters: a bark-faced tree guardian, a human head, a white ghost and three carved pumpkin faces",
+   "caption": "Mossbeard, a human head for the mannequin, the ghost skin for glass, and the pumpkin trio",
+   "w": 1600,
+   "h": 900
+  },
+  {
+   "type": "h",
+   "text": "Three Ways to Show It"
+  },
+  {
+   "type": "pillars",
+   "items": [
+    {
+     "title": "On a Tree",
+     "text": "The stage page goes full screen on a projector. Four draggable corners pin the face onto the trunk, a paint mask blacks out anything that should stay dark, and each venue's alignment is saved."
+    },
+    {
+     "title": "On a Mannequin",
+     "text": "Click the two eye sockets and the two lip corners on the projected image and the face snaps into place, so the projected mouth lands on the sculpted lips."
+    },
+    {
+     "title": "In Glass",
+     "text": "An iPhone runs the face, mic and voice as a Home Screen app over a secure link, reflected in glass as a Pepper's Ghost with misty backgrounds behind it."
+    }
+   ]
+  },
+  {
+   "type": "youtube-grid",
+   "portrait": true,
+   "items": [
+    {
+     "id": "DMwuQ2fCNzE",
+     "label": "The face projected onto a mannequin head, talking live",
+     "thumb": {
+      "src": "media/conversational-avatar/yt-DMwuQ2fCNzE.jpg",
+      "w": 1080,
+      "h": 1920
+     }
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Built to Be Run by Someone Else"
+  },
+  {
+   "type": "p",
+   "text": "A control panel served by the character itself: a Character screen to pick the face, voice, personality and background with a live preview, and an Operator screen with big buttons for whoever runs the show that night. A watchdog restarts the voice if it crashes, and characters can fall asleep and wake up again between visitors."
+  },
+  {
+   "type": "image",
+   "src": "media/conversational-avatar/character-screen.jpg",
+   "alt": "The Character screen: a live preview of a white ghost face on the left, a grid of characters to pick from on the right",
+   "caption": "The Character screen: pick a head, then tune the effect, face, voice, persona, guardrails and background with a live preview",
+   "w": 1600,
+   "h": 762
+  },
+  {
+   "type": "image-row",
+   "cols": 3,
+   "items": [
+    {
+     "src": "media/conversational-avatar/persona.webp",
+     "alt": "Persona tab: who the character is, its greeting, a never-say list and in-character refusal lines",
+     "caption": "Persona: who it is, what it never talks about, and how it refuses in character",
+     "w": 397,
+     "h": 662
+    },
+    {
+     "src": "media/conversational-avatar/persona-lines.webp",
+     "alt": "Persona tab: attract, returning visitor, tired and wake lines",
+     "caption": "Lines for every moment: attracting a crowd, greeting a returning visitor by name, waking up",
+     "w": 387,
+     "h": 570
+    },
+    {
+     "src": "media/conversational-avatar/guardrails.webp",
+     "alt": "Guardrails tab: safe words, slur blocklist, topic fence and troll damping, each with a checkbox",
+     "caption": "Guardrails: safe words stop it in a quarter second, plus a blocklist, a topic fence and troll damping",
+     "w": 401,
+     "h": 668
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Build"
+  },
+  {
+   "type": "specs",
+   "items": [
+    {
+     "label": "Voice Loop",
+     "value": "Pipecat, Silero VAD, Smart Turn, faster-whisper, Ollama (Llama 3.1 8B), Kokoro TTS"
+    },
+    {
+     "label": "Face",
+     "value": "Three.js and TalkingHead in the browser, ARKit-style mouth shapes, blink and gaze"
+    },
+    {
+     "label": "Characters",
+     "value": "Head and parts built headless in Blender from CC0 MakeHuman assets"
+    },
+    {
+     "label": "Stages",
+     "value": "Projector corner pin and paint mask, landmark fit, iPhone Pepper's Ghost over HTTPS"
+    },
+    {
+     "label": "Status",
+     "value": "Tested projected on a real tree; not yet installed at a venue"
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "What I Learned"
+  },
+  {
+   "type": "takeaways",
+   "items": [
+    {
+     "num": "01",
+     "title": "Silence Is the Hard Part",
+     "text": "Deciding when a person has finished talking mattered more than the model. Cut in too early and it interrupts, wait too long and the magic is gone."
+    },
+    {
+     "num": "02",
+     "title": "Short Answers Feel Alive",
+     "text": "A tree that answers in one sentence feels like a character. A tree that answers in a paragraph feels like a chatbot."
+    },
+    {
+     "num": "03",
+     "title": "The Mouth Sells It",
+     "text": "People forgive a simple face. They do not forgive lips that miss the words, so most of the tuning went into timing."
+    }
+   ]
+  }
+ ],
+ "links": [
+  {
+   "kind": "watch",
+   "label": "Watch on YouTube",
+   "url": "https://www.youtube.com/watch?v=ZD4OUnMhcJ4"
+  }
+ ]
+}

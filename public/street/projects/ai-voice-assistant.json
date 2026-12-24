@@ -1,0 +1,179 @@
+{
+ "id": "ai-voice-assistant",
+ "title": "AI Voice Assistant",
+ "glance": {
+  "result": "For an HVAC client, call capture went from 60% to 100% and booking time from 4 to 12 hours to under 3 minutes.",
+  "role": "Built the voice agent integration",
+  "tech": "Vapi / Retell, MCP server, Google Calendar API, Airtable / CRM",
+  "problem": "Missed after-hours calls lost leads, and answering them kept the owner on call 24/7."
+ },
+ "hero": {
+  "type": "youtube",
+  "id": "UD4BS_9pIKc",
+  "thumb": {
+   "src": "media/ai-voice-assistant/yt-UD4BS_9pIKc.jpg",
+   "w": 1280,
+   "h": 720
+  }
+ },
+ "body": [
+  {
+   "type": "p",
+   "text": "Live demo — the AI voice agent handling an after-hours HVAC inquiry and booking a technician in real time."
+  },
+  {
+   "type": "h",
+   "text": "Project Overview"
+  },
+  {
+   "type": "p",
+   "text": "The client, an HVAC service provider, was caught in a pattern that's common in home services: a missed call after hours is almost always a lost lead. But answering every late-night inquiry was destroying the owner's work-life balance. This case study documents the transition from that high-stress, reactive operation to a fully automated, always-on booking system."
+  },
+  {
+   "type": "p",
+   "text": "By integrating a custom AI Voice Agent with the Model Context Protocol (MCP) and Google Calendar, we didn't just automate a phone line — we reclaimed the owner's personal time while simultaneously increasing the business's capture rate to 100%."
+  },
+  {
+   "type": "h",
+   "text": "The Challenge"
+  },
+  {
+   "type": "p",
+   "text": "The business faced a three-fold problem that compounded on itself daily."
+  },
+  {
+   "type": "pillars",
+   "items": [
+    {
+     "title": "Operational Burnout",
+     "text": "The owner had to remain on-call 24/7, leading to sleep deprivation and reduced focus during the peak service hours that actually mattered."
+    },
+    {
+     "title": "Data Silos",
+     "text": "Information gathered during late-night calls was scribbled on paper or memorized, leading to data entry errors, missed follow-ups, and zero audit trail."
+    },
+    {
+     "title": "Scheduling Friction",
+     "text": "Without a live receptionist, customers waited hours for a callback to confirm availability — giving them time to call a competitor instead."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "The AI Solution"
+  },
+  {
+   "type": "p",
+   "text": "We deployed a custom AI Voice Agent designed to act as a 24/7 virtual dispatcher. Unlike a standard answering service, this agent has operational intelligence — it doesn't just take messages, it resolves them."
+  },
+  {
+   "type": "pillars",
+   "items": [
+    {
+     "title": "Real-Time FAQ",
+     "text": "Via an MCP (Model Context Protocol) server, the agent connects to a technical knowledge base to answer specific questions about HVAC models, pricing, and emergency procedures — accurately, every time."
+    },
+    {
+     "title": "Calendar Sync",
+     "text": "The agent has read/write access to the company's Google Calendar, allowing it to verify real-time openings and book technician slots instantly — no callback required."
+    },
+    {
+     "title": "Structured Data Capture",
+     "text": "Every call is transcribed. Key data — name, address, unit issue — is automatically piped into a structured CRM database, with zero manual entry and zero data loss."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Implementation"
+  },
+  {
+   "type": "specs",
+   "items": [
+    {
+     "label": "Voice Orchestration",
+     "value": "Low-latency voice AI platform (Vapi / Retell) for natural, human-like conversation flow"
+    },
+    {
+     "label": "Knowledge Layer",
+     "value": "MCP server acting as the operational brain — pulls from a dynamic FAQ and parts database"
+    },
+    {
+     "label": "Calendar Integration",
+     "value": "Google Calendar API for real-time availability checks and instant booking event creation"
+    },
+    {
+     "label": "CRM / Database",
+     "value": "Structured lead storage (Airtable / CRM) with automated SMS + email booking confirmations to client and technician"
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Impact Analysis"
+  },
+  {
+   "type": "p",
+   "text": "The implementation moved the business from a reactive state to an automated growth state. Every metric improved simultaneously."
+  },
+  {
+   "type": "specs",
+   "items": [
+    {
+     "label": "Call Capture Rate",
+     "value": "Before 60% (missed after-hours) → After 100% (+40% lead capture)"
+    },
+    {
+     "label": "Booking Speed",
+     "value": "Before 4–12 hours (callback) → After <3 minutes, instant (95% faster)"
+    },
+    {
+     "label": "Owner Availability",
+     "value": "Before on-call 24/7 → After 0 hrs after 6:00 PM (100% time reclaimed)"
+    },
+    {
+     "label": "Data Accuracy",
+     "value": "Before manual/handwritten → After 100% automated (errors eliminated)"
+    }
+   ]
+  },
+  {
+   "type": "pillars",
+   "items": [
+    {
+     "title": "Time Reclaimed",
+     "text": "The owner previously spent an estimated 10–15 hours per week managing after-hours calls and administrative scheduling. That number is now zero after 6:00 PM — every day, permanently."
+    },
+    {
+     "title": "Revenue Unlocked",
+     "text": "At an average HVAC service call value of $300, capturing just 3 additional leads per week that previously went to competitors generates an extra $3,600/month in top-line revenue."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Key Takeaways"
+  },
+  {
+   "type": "takeaways",
+   "items": [
+    {
+     "num": "01",
+     "title": "Standardization",
+     "text": "Every customer receives the same high-quality, polite, and informed response regardless of the time of day — something no human on-call system can consistently deliver at 2 AM."
+    },
+    {
+     "num": "02",
+     "title": "Reliability",
+     "text": "The MCP-backed knowledge base ensures the AI never guesses on pricing or technical capabilities. Answers are pulled from a verified source, not improvised."
+    },
+    {
+     "num": "03",
+     "title": "Scale",
+     "text": "The system handles multiple simultaneous calls during a heatwave or storm — scenarios that would overwhelm any single owner or receptionist, and exactly when the business needs to capture the most leads."
+    }
+   ]
+  }
+ ],
+ "links": []
+}

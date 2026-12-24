@@ -1,0 +1,183 @@
+{
+ "id": "spoonable",
+ "title": "Spoonable",
+ "glance": {
+  "result": "A recipe app for the chronic illness community that rates recipes in spoons of energy, works offline, and costs $4.99 once.",
+  "role": "Designed and built the app",
+  "tech": "React Native, Expo, expo-sqlite, Supabase, Zustand",
+  "problem": "Recipe apps rate difficulty by time and skill, which misses the energy cooking costs people with chronic illness."
+ },
+ "hero": {
+  "type": "image",
+  "src": "media/spoonable/spoonable-brand-card.jpg",
+  "w": 1280,
+  "h": 714
+ },
+ "body": [
+  {
+   "type": "p",
+   "text": "A recipe app built for the chronic illness community — where energy is the scarcest ingredient. Every recipe is rated by how much it costs you, not just how long it takes."
+  },
+  {
+   "type": "image",
+   "src": "media/spoonable/photo-apr-13-2026-11-16-19-am.jpg",
+   "alt": "Spoonable home screen — How are you feeling today?",
+   "w": 1206,
+   "h": 2622
+  },
+  {
+   "type": "h",
+   "text": "The Problem"
+  },
+  {
+   "type": "p",
+   "text": "People living with fibromyalgia, ME/CFS, POTS, ADHD, chronic pain, and similar conditions face a paradox every day: cooking is necessary for health, but cooking costs energy they may not have. Standard recipe apps rate difficulty by time and skill — neither of which captures what actually matters to this community."
+  },
+  {
+   "type": "p",
+   "text": "The \"spoon theory\" framework — where spoons represent daily energy units — has been used by the chronic illness community for decades to describe this reality. Spoonable is built around it."
+  },
+  {
+   "type": "quote",
+   "text": "active steps + pans to wash + time standing + ingredient count = real energy cost"
+  },
+  {
+   "type": "h",
+   "text": "The Design"
+  },
+  {
+   "type": "p",
+   "text": "Every feature decision in Spoonable flows from one question: what does this cost someone who has almost nothing to spare?"
+  },
+  {
+   "type": "pillars",
+   "items": [
+    {
+     "title": "Feel-Based Filtering",
+     "text": "Filter by how you feel right now — exhausted, nauseous, in pain, low mood, sensory sensitivity. Multiple feelings intersect using AND logic, so \"exhausted and nauseous\" returns genuinely appropriate results, not a union of two broader lists."
+    },
+    {
+     "title": "Spoon Cost Rating",
+     "text": "1–3 spoons per recipe, calculated from real complexity factors: active cooking steps, number of vessels to wash, time standing, and ingredient count (spices excluded). Two or more pans always equals 3 spoons — because dishwashing is a hidden cost."
+    },
+    {
+     "title": "Offline-First",
+     "text": "The entire recipe library works without internet after the first sync. Delta sync via updated_at cursor means future syncs only pull what changed — preserving battery and bandwidth for people who can't afford to waste either."
+    }
+   ]
+  },
+  {
+   "type": "image-row",
+   "items": [
+    {
+     "src": "media/spoonable/photo-apr-13-2026-11-16-06-am.jpg",
+     "alt": "Spoonable recipe detail showing spoon cost, nutrition, and Good for tags",
+     "caption": "Recipe detail — spoon cost, nutrition, and symptom tags at a glance",
+     "w": 1206,
+     "h": 2622
+    },
+    {
+     "src": "media/spoonable/photo-apr-13-2026-11-16-52-am.jpg",
+     "alt": "Spoonable browse screen showing filtered recipe cards",
+     "caption": "Browse — filtered to match today's energy and dietary needs",
+     "w": 1206,
+     "h": 2622
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Technical Architecture"
+  },
+  {
+   "type": "specs",
+   "items": [
+    {
+     "label": "Framework",
+     "value": "Expo SDK 55 + React Native — requires dev client for native SQLite modules"
+    },
+    {
+     "label": "Local Database",
+     "value": "expo-sqlite with WAL mode + drizzle-orm — all recipe queries run locally, never over the network"
+    },
+    {
+     "label": "Remote Sync",
+     "value": "Supabase with RLS — delta sync using updated_at cursor prevents split-brain and wasted bandwidth"
+    },
+    {
+     "label": "State",
+     "value": "Zustand — lightweight filter state for feel selections and allergen preferences"
+    },
+    {
+     "label": "Lists",
+     "value": "@shopify/flash-list — optimized rendering for long recipe lists without dropped frames"
+    },
+    {
+     "label": "Monetization",
+     "value": "expo-iap — $4.99 one-time purchase. No subscription. Intentionally respectful of financially-constrained users."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Values in Code"
+  },
+  {
+   "type": "pillars",
+   "items": [
+    {
+     "title": "No Hustle Culture",
+     "text": "Copy throughout the app avoids advice like \"meal prep on Sunday.\" The tone is explicitly non-judgmental — no streaks, no guilt, no performance metrics. Just food that's possible today."
+    },
+    {
+     "title": "Respectful Monetization",
+     "text": "Subscription models extract money monthly from people with chronic illness — often on fixed incomes. The $4.99 lifetime purchase was a deliberate ethical choice, not just a business model decision."
+    }
+   ]
+  },
+  {
+   "type": "image-row",
+   "items": [
+    {
+     "src": "media/spoonable/photo-apr-13-2026-11-16-45-am.jpg",
+     "alt": "Spoonable settings screen with allergen defaults and accessibility options",
+     "caption": "Settings — allergen filters, text size, dark mode, and dietary defaults",
+     "w": 1206,
+     "h": 2622
+    },
+    {
+     "src": "media/spoonable/photo-apr-13-2026-11-16-31-am.jpg",
+     "alt": "Spoonable meal planning calendar — weekly spoon budget view",
+     "caption": "Meal planner — weekly view with spoon budget tracking across breakfast, lunch, dinner, and snacks",
+     "w": 1206,
+     "h": 2622
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Key Takeaways"
+  },
+  {
+   "type": "takeaways",
+   "items": [
+    {
+     "num": "01",
+     "title": "Domain Knowledge as Architecture",
+     "text": "Every technical decision — offline-first, AND-intersection filtering, spice exclusion from ingredient count — came from understanding how chronic illness actually works, not from generic app patterns."
+    },
+    {
+     "num": "02",
+     "title": "Accessible by Default",
+     "text": "Building for people with the least capacity means building something better for everyone. Offline-first, low-friction UI, and honest energy ratings are good design principles regardless of whether you're managing a chronic illness."
+    },
+    {
+     "num": "03",
+     "title": "Community First",
+     "text": "Community recipe submissions were built in from day one. The best knowledge about what's actually cookable on a bad fibromyalgia day lives in the community — not with the developer."
+    }
+   ]
+  }
+ ],
+ "links": []
+}

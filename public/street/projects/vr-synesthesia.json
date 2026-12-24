@@ -1,0 +1,106 @@
+{
+ "id": "vr-synesthesia",
+ "title": "VR Synesthesia",
+ "glance": {
+  "result": "A working Quest 2 prototype that shows sound the way Sarah sees it. Her first reaction was \"Whoa. What in the world?\"",
+  "role": "Built the app, working from her survey",
+  "tech": "Unity, Meta Quest 2, YAMNet, 8-band audio analysis, mixed reality",
+  "problem": "A friend with synesthesia sees colors and shapes for sound, and I wanted a headset that lets others see what she sees.",
+  "broke": "The Quest allows one mic session and drops it when the app loses focus, so analysis and classifier share one stream that restarts itself."
+ },
+ "hero": {
+  "type": "image",
+  "src": "media/vr-synesthesia/sarah-hero.jpg",
+  "w": 1600,
+  "h": 900
+ },
+ "body": [
+  {
+   "type": "p",
+   "text": "My friend Sarah has synesthesia. When she hears a sound she sees a colour, a texture, a shape and a motion. A clap, a knock on a door, a room full of people talking: each one looks like something to her. I wanted to build a headset that lets everyone else see what she sees."
+  },
+  {
+   "type": "youtube",
+   "id": "7nuBW7HdLs4",
+   "caption": "The full story: how it works, what Sarah sees, and Sarah trying it",
+   "thumb": {
+    "src": "media/vr-synesthesia/yt-7nuBW7HdLs4.jpg",
+    "w": 1280,
+    "h": 720
+   }
+  },
+  {
+   "type": "h",
+   "text": "Starting With Her, Not With Me"
+  },
+  {
+   "type": "p",
+   "text": "Before writing any code I had Sarah fill out a survey: what does a clap look like? A snap? A piano? A whistle? Her answers became the spec. Every colour, position and shape in the app comes from what she wrote down, not from what I thought sound should look like."
+  },
+  {
+   "type": "h",
+   "text": "How It Works"
+  },
+  {
+   "type": "pillars",
+   "items": [
+    {
+     "title": "Listen",
+     "text": "A Unity app on a Meta Quest 2 reads the headset microphone and splits every sound into 8 bands, low to high. It runs in mixed reality, so the visuals sit in the real room around you."
+    },
+    {
+     "title": "Colour by Pitch",
+     "text": "Sarah's palette: low notes are a dark violet cloud near the floor, and as the pitch climbs the colour rises through blue into yellow and white."
+    },
+    {
+     "title": "Recognise the Sound",
+     "text": "Colour from pitch was not enough. Sarah sees a clap differently from a snap. So the headset also runs an on-device sound classifier (YAMNet) that recognises specific sounds and draws the shape she described for each one."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Her Shapes"
+  },
+  {
+   "type": "p",
+   "text": "A clap is a white line that bursts at the top of your view. A knock is a handful of small hollow tan jelly beans. A whistle is a row of bars fading from yellow to light blue. A room full of chatter turns into static. Each one is placed where Sarah said she sees it."
+  },
+  {
+   "type": "h",
+   "text": "The Hard Parts"
+  },
+  {
+   "type": "p",
+   "text": "The Quest only allows one microphone session, and it quietly dies when the app loses focus, so the audio analysis and the classifier share one mic stream and restart it on their own. Talking was another problem: the wearer's own voice kept setting off the chatter static, so the app detects when the wearer is the one speaking and ignores it."
+  },
+  {
+   "type": "h",
+   "text": "Sarah Tried It"
+  },
+  {
+   "type": "image",
+   "src": "media/vr-synesthesia/sarah-reaction.jpg",
+   "alt": "Sarah wearing the Quest headset, reacting to the visuals",
+   "caption": "Sarah trying the working prototype",
+   "w": 720,
+   "h": 1280
+  },
+  {
+   "type": "quote",
+   "text": "Whoa. What in the world?",
+   "sub": "Sarah, the first time she saw her own synesthesia in the headset"
+  },
+  {
+   "type": "p",
+   "text": "It is a working prototype, running on a Quest 2. The next step is more of her shapes and a test in the place it matters most to her: a loud, busy room."
+  }
+ ],
+ "links": [
+  {
+   "kind": "watch",
+   "label": "Watch on YouTube",
+   "url": "https://youtu.be/7nuBW7HdLs4"
+  }
+ ]
+}

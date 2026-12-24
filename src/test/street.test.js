@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { PROJECTS } from '../os/data/projects';
 import { GLANCE } from '../os/data/glance';
 import { RESUME } from '../os/data/resume';
-import { BUILDINGS, DIRECTORY, GROUPS, PROJECT_IDS, projectUrl, siteUrl } from '../../public/street/data.js';
+import { BUILDINGS, DIRECTORY, GROUPS, PAGES, PROJECT_IDS, homeOf, titleOf, projectUrl, siteUrl } from '../../public/street/data.js';
 import { slotX, slotFromHash, wantsProject, settle, nearest, makeWheel, SPACING } from '../../public/street/nav.js';
 
 const real = PROJECTS.map((p) => p.id), listed = [...PROJECT_IDS, ...DIRECTORY.filter((d) => !d.page).map((d) => d.id)];
@@ -30,9 +30,14 @@ describe('street data', () => {
 });
 
 describe('full project pages', () => {
-  const words = (v) => Array.isArray(v) ? v.map(words) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k]) => !['src', 'w', 'h'].includes(k)).map(([k, x]) => [k, words(x)])) : v;
+  const ids = BUILDINGS.map((b) => b.id);
+  const words = (v) => Array.isArray(v) ? v.map(words) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k]) => !['src', 'w', 'h', 'poster', 'image', 'url', 'thumb'].includes(k)).map(([k, x]) => [k, words(x)])) : v;
   const drawn = [...readFileSync('public/street/project.js', 'utf8').split('BLOCKS = {')[1].split('\n};')[0].matchAll(/^ {2}'?([\w-]+)'?:/gm)].map((m) => m[1]);
-  it.each(BUILDINGS.filter((b) => b.full).map((b) => b.id))('%s matches its case study, and every block and file is there', (id) => {
+  it('has one page for every project, each with a building and a name', () => {
+    expect([...PAGES].sort()).toEqual([...real].sort()); PAGES.forEach((id) => { expect(ids).toContain(homeOf(id)); expect(titleOf(id)).toBeTruthy(); });
+    expect(slotFromHash('#spoonable/project', ids)).toBe(ids.indexOf('directory')); expect(slotFromHash('#color-the-collection/project', ids)).toBe(ids.indexOf('chromotion'));
+  });
+  it.each(PAGES)('%s matches its case study, and every block and file is there', (id) => {
     const page = JSON.parse(readFileSync(`public/street/projects/${id}.json`, 'utf8')), p = PROJECTS.find((x) => x.id === id);
     expect(words(page.body)).toEqual(words(p.body)); expect(page.glance).toEqual(GLANCE[p.slug]); expect(page.links).toEqual(p.links);
     page.body.forEach((b) => expect([...drawn, 'h']).toContain(b.type));

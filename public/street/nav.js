@@ -1,10 +1,12 @@
 // Movement maths. No drawing here, so it can be tested alone.
+import { homeOf } from './data.js';
 export const SPACING = 24; // metres between building centres
 export const slotX = i => i * SPACING;
 export const clampSlot = (i, n) => Math.min(n - 1, Math.max(0, i));
 export const nearest = (x, n) => clampSlot(Math.round(x / SPACING), n);
-export const slotFromHash = (hash, ids) => Math.max(0, ids.indexOf(String(hash || '').replace(/^#|\/.*$/g, '')));
+export const slotFromHash = (hash, ids) => Math.max(0, ids.indexOf(homeOf(idFromHash(hash))));
 // #paintsong is the building, #paintsong/project is its full page.
+export const idFromHash = hash => String(hash || '').replace(/^#|\/.*$/g, '');
 export const wantsProject = hash => /^#[\w-]+\/project$/.test(hash || '');
 // A road swipe: a third of the way, or a quick flick, moves one building.
 export function settle(from, dragged, speed, n) {

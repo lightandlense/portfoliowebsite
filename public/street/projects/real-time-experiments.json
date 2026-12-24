@@ -1,0 +1,203 @@
+{
+ "id": "real-time-experiments",
+ "title": "Real-Time Experiments",
+ "glance": {
+  "result": "A running series of live, runnable interactive sketches: hand tracking, particle systems, audio-reactive visuals and WebGL.",
+  "role": "Built the sketches",
+  "tech": "TouchDesigner, WebGL, Three.js, MediaPipe hand tracking",
+  "problem": "No single brief. The series explores real-time visuals driven by hands and sound."
+ },
+ "hero": {
+  "type": "image",
+  "src": "media/real-time-experiments/interactive-particles.webp",
+  "w": 571,
+  "h": 718
+ },
+ "body": [
+  {
+   "type": "p",
+   "text": "A running series of real-time interactive sketches — hand-tracking, particle systems, and WebGL experiments. Each one is live and runnable."
+  },
+  {
+   "type": "h",
+   "text": "TouchDesigner"
+  },
+  {
+   "type": "p",
+   "text": "Generative visuals and real-time systems built in TouchDesigner — audio-reactive, particle-driven, and procedurally animated."
+  },
+  {
+   "type": "youtube-grid",
+   "portrait": true,
+   "items": [
+    {
+     "id": "VxuFGdGFW9U",
+     "label": "TD Experiment 01",
+     "thumb": {
+      "src": "media/real-time-experiments/yt-VxuFGdGFW9U.jpg",
+      "w": 720,
+      "h": 1280
+     }
+    },
+    {
+     "id": "2Gh6FCq7we8",
+     "label": "TD Experiment 02",
+     "thumb": {
+      "src": "media/real-time-experiments/yt-2Gh6FCq7we8.jpg",
+      "w": 360,
+      "h": 640
+     }
+    },
+    {
+     "id": "WEFQi-VK6-w",
+     "label": "TD Experiment 03",
+     "thumb": {
+      "src": "media/real-time-experiments/yt-WEFQi-VK6-w.jpg",
+      "w": 720,
+      "h": 1280
+     }
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Audio-Reactive"
+  },
+  {
+   "type": "p",
+   "text": "Visuals that listen. Each piece splits the music into its parts and hands them to the picture: in Ripple the pitch of each note picks the colour, low notes deep and dark, high notes bright. Black Hole is a ray-traced black hole where the bass flares the accretion disk and the highs make the stars twinkle. Particle Flower is a 3-million-point flower where the kick, snare and hi-hat each turn the camera to a new side of the bloom."
+  },
+  {
+   "type": "youtube-grid",
+   "items": [
+    {
+     "id": "IcFT468893I",
+     "label": "Ripple: pitch to colour, Bach Cello Suite No. 1",
+     "thumb": {
+      "src": "media/real-time-experiments/yt-IcFT468893I.jpg",
+      "w": 1280,
+      "h": 720
+     }
+    },
+    {
+     "id": "582kZgGzUmY",
+     "label": "Black Hole: bass, mids and highs drive the disk, Jon Hopkins \"Emerald Rush\"",
+     "thumb": {
+      "src": "media/real-time-experiments/yt-582kZgGzUmY.jpg",
+      "w": 1280,
+      "h": 720
+     }
+    },
+    {
+     "id": "FTlTjeB9B9o",
+     "label": "Particle Flower: kick, snare and hi-hat turn the camera, \"Night Drive Bloom\"",
+     "thumb": {
+      "src": "media/real-time-experiments/yt-FTlTjeB9B9o.jpg",
+      "w": 1280,
+      "h": 720
+     }
+    }
+   ]
+  },
+  {
+   "type": "youtube-grid",
+   "portrait": true,
+   "items": [
+    {
+     "id": "NhmACqFarfM",
+     "label": "Sonic Flowers",
+     "thumb": {
+      "src": "media/real-time-experiments/yt-NhmACqFarfM.jpg",
+      "w": 1080,
+      "h": 1440
+     }
+    },
+    {
+     "id": "USuone7nI6w",
+     "label": "Coral",
+     "thumb": {
+      "src": "media/real-time-experiments/yt-USuone7nI6w.jpg",
+      "w": 1080,
+      "h": 1920
+     }
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Browser Experiments"
+  },
+  {
+   "type": "experiment-cards",
+   "items": [
+    {
+     "id": "particles",
+     "title": "Particle Field",
+     "desc": "Mouse attracts 120 linked particles. Click to burst.",
+     "url": "/experiments/particles.html",
+     "thumb": {
+      "src": "media/real-time-experiments/interactive-particles.webp",
+      "w": 571,
+      "h": 718
+     }
+    },
+    {
+     "id": "infinity-mirror",
+     "title": "Infinity Mirror",
+     "desc": "Three.js tunnel with hand tracking. Move your hand to tilt.",
+     "url": "/experiments/infinity-mirror.html",
+     "thumb": {
+      "src": "media/real-time-experiments/infinity-mirror.webp",
+      "w": 582,
+      "h": 742
+     }
+    },
+    {
+     "id": "hidden-image",
+     "title": "Hidden Image",
+     "desc": "Pinch to reveal the painting beneath. MediaPipe hand tracking.",
+     "url": "/experiments/hidden-image.html",
+     "thumb": {
+      "src": "media/real-time-experiments/hidden-image.webp",
+      "w": 301,
+      "h": 538
+     }
+    },
+    {
+     "id": "stardust",
+     "title": "Dynamic Nebula",
+     "desc": "15k-particle nebula. 3 fingers = Saturn, 4 = Cube, 5 = Sphere.",
+     "url": "/experiments/stardust.html",
+     "thumb": {
+      "src": "media/real-time-experiments/stardust.webp",
+      "w": 469,
+      "h": 778
+     }
+    },
+    {
+     "id": "tetris",
+     "title": "Gesture Tetris",
+     "desc": "Full Tetris via hand tracking. Right hand moves, left pinches to rotate.",
+     "url": "/experiments/tetris.html",
+     "thumb": {
+      "src": "media/real-time-experiments/tetris.webp",
+      "w": 238,
+      "h": 376
+     }
+    },
+    {
+     "id": "weather",
+     "title": "Weather Viz",
+     "desc": "Real-time weather data as a living generative visualization. Coming soon.",
+     "url": null,
+     "thumb": {
+      "src": "media/real-time-experiments/weather.webp",
+      "w": 495,
+      "h": 768
+     }
+    }
+   ]
+  }
+ ],
+ "links": []
+}

@@ -1,0 +1,187 @@
+{
+ "id": "ad-variants",
+ "title": "AdVariants",
+ "glance": {
+  "result": "One job file renders 24 ads in about 4 minutes, and one bad variant was blocked before render.",
+  "role": "Designed and built it",
+  "tech": "Remotion, React, Node.js, Pixi.js, JSON and CSV job files",
+  "problem": "Ad teams resize and retype the same ad by hand for every placement and copy variant, and find mistakes after launch.",
+  "broke": "A deliberately long venue name would have rendered at 28 px against a 45 px minimum, so QA blocked it instead of shipping it."
+ },
+ "hero": {
+  "type": "video",
+  "src": "media/ad-variants/paintsong-16x9.mp4",
+  "w": 1280,
+  "h": 720
+ },
+ "body": [
+  {
+   "type": "p",
+   "text": "A motion template system for paid social. One animated ad design renders into every placement, every copy variant, and a personalized version per row of a spreadsheet, and every variant is checked for readable text and platform safe zones before it is allowed to render."
+  },
+  {
+   "type": "h",
+   "text": "The Problem"
+  },
+  {
+   "type": "p",
+   "text": "Ad teams rarely ship one ad. They ship the same idea in 9:16, 4:5, 1:1 and 16:9, times every headline and call to action being tested, times every market. Done by hand in a motion tool, that is hours of resizing and retyping, and the mistakes (a headline under the Reels caption bar, a venue name shrunk to unreadable) are found after launch."
+  },
+  {
+   "type": "quote",
+   "text": "4 placements x 3 hooks x 2 calls to action = 24 ads. One job file. About 4 minutes."
+  },
+  {
+   "type": "video",
+   "src": "media/ad-variants/four-placements.mp4",
+   "caption": "One design, four placements: 9:16, 4:5, 1:1 and 16:9 rendered from the same template",
+   "w": 1280,
+   "h": 308
+  },
+  {
+   "type": "h",
+   "text": "How It Works"
+  },
+  {
+   "type": "pillars",
+   "items": [
+    {
+     "title": "One Template",
+     "text": "The ad is a React component in Remotion. Layout is relative to the frame and each placement has its own safe-zone box, so the same design reflows from tall Stories to wide in-stream without a second timeline."
+    },
+    {
+     "title": "Data In",
+     "text": "A JSON job file (formats x hooks x calls to action) or a CSV (one row per personalized ad) drives a Node batch runner that renders every combination."
+    },
+    {
+     "title": "QA Before Render",
+     "text": "Each text block is fit to its box with the real brand fonts, then checked for a minimum size and safe-zone containment. Failing variants are blocked, not rendered, and logged to a CSV report and a red/green QA sheet."
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "Versioning and Resizing: Paintsong"
+  },
+  {
+   "type": "p",
+   "text": "App ads for Paintsong, my iPhone game where a flicked ball paints the walls of a dark level and every wall plays a note. A deterministic simulation searches for the flick that paints the most walls, so every placement shows the same satisfying shot."
+  },
+  {
+   "type": "image",
+   "src": "media/ad-variants/paintsong-sheet.jpg",
+   "alt": "Contact sheet of 24 Paintsong ad variants",
+   "caption": "All 24 variants: four placements down, three hooks and two calls to action across",
+   "w": 1600,
+   "h": 662
+  },
+  {
+   "type": "image",
+   "src": "media/ad-variants/paintsong-qa-sheet.jpg",
+   "alt": "QA sheet with safe zones shaded and text boxes outlined",
+   "caption": "QA sheet: platform safe zones shaded, every text box outlined green for pass",
+   "w": 1600,
+   "h": 1318
+  },
+  {
+   "type": "h",
+   "text": "Personalization From a Spreadsheet: Draw A Dino"
+  },
+  {
+   "type": "p",
+   "text": "Tour ads for Draw A Dino, my live drawing experience. Each CSV row (kid name, dinosaur, color, venue, city, dates, call to action, placement) becomes its own ad: the line art is colored in with the row color, then the dinosaur walks into the scene using the real game's character rig, imported straight from the game's code."
+  },
+  {
+   "type": "video",
+   "src": "media/ad-variants/dino-pueblo-16x9.mp4",
+   "caption": "Row: Diego, T. rex, Riverfront Fest, Pueblo, 16:9",
+   "w": 1280,
+   "h": 720
+  },
+  {
+   "type": "h",
+   "text": "When QA Said No"
+  },
+  {
+   "type": "p",
+   "text": "The test sheet includes a deliberately long venue name. To fit its box the venue line would have rendered at 28 px against a 45 px minimum, so that variant was blocked and reported instead of shipped. Every other row rendered."
+  },
+  {
+   "type": "image",
+   "src": "media/ad-variants/dino-qa-sheet.jpg",
+   "alt": "Draw A Dino QA sheet with one variant marked blocked",
+   "caption": "Bottom left: the long-venue row, BLOCKED, venue 28 px < 45 px minimum",
+   "w": 1600,
+   "h": 782
+  },
+  {
+   "type": "h",
+   "text": "Same Pipeline, Hero Cut"
+  },
+  {
+   "type": "p",
+   "text": "The same approach drives a longer hero reel: one timeline file sets every cut, and the score is generated from that same file so picture and music cannot drift apart. Spec test, not an official Mystify Magic Festival ad."
+  },
+  {
+   "type": "video",
+   "src": "media/ad-variants/mystify-16x9.mp4",
+   "caption": "Mystify Magic Festival hero reel (spec, shown muted)",
+   "w": 1280,
+   "h": 720
+  },
+  {
+   "type": "h",
+   "text": "Build"
+  },
+  {
+   "type": "specs",
+   "items": [
+    {
+     "label": "Motion",
+     "value": "Remotion 4 (React), Pixi.js for the dinosaur rig"
+    },
+    {
+     "label": "Batch",
+     "value": "Node runner reading JSON jobs or CSV rows"
+    },
+    {
+     "label": "QA",
+     "value": "Text fit with real fonts, minimum size, per-placement safe zones, run before render"
+    },
+    {
+     "label": "Placements",
+     "value": "9:16 Reels/Stories, 4:5 and 1:1 feed, 16:9 in-stream"
+    },
+    {
+     "label": "Outputs",
+     "value": "MP4 per variant, report.csv, contact sheet, QA sheet"
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "text": "What I Would Add Next"
+  },
+  {
+   "type": "takeaways",
+   "items": [
+    {
+     "num": "01",
+     "title": "After Effects Handoff",
+     "text": "The same job file driving an After Effects template, so designers keep their motion tool and the batch and QA layer stays the same."
+    },
+    {
+     "num": "02",
+     "title": "Live Data",
+     "text": "Rows pulled from a sheet or an API instead of a CSV export, so a new market or offer becomes a new ad without a developer."
+    },
+    {
+     "num": "03",
+     "title": "Performance Loop",
+     "text": "Tag every variant with its hook and call to action so results can be read back by element, not just by ad."
+    }
+   ]
+  }
+ ],
+ "links": []
+}

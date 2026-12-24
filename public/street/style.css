@@ -76,11 +76,27 @@ header,#foot{transition:opacity .3s}
 #project .points li{display:block;border-color:#f6efe030;padding:16px 0}
 #project .points li:first-child{padding-top:0}
 #project .points p{margin:0}
-#project .films{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-#project .films figure{margin:0}
-#project .films video{aspect-ratio:4/5;object-fit:cover}
+#project h2+.top{margin-top:28px}
+#project figure>img{width:auto;max-width:100%;max-height:82dvh}
+#project .films{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(140px,calc(50% - 10px)),1fr));gap:20px;margin-bottom:20px}
+#project .films img,#project .pics img{width:100%;max-height:none}
+#project .pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:20px;margin-bottom:20px}
+#project .films figure,#project .pics figure{margin:0}
+#project .films video{max-height:78dvh;object-fit:cover}
+#project .top>img{max-height:80dvh;object-fit:cover}
+#project .tall>img,#project .pics img{object-fit:contain}
+#project .try{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:650}
+#project blockquote{margin:0 0 20px;padding:0 0 0 18px;border-left:4px solid var(--accent);font-size:clamp(20px,2.2vw,24px);line-height:1.35}
+#project blockquote p{margin:0}
+#project blockquote .sub{font-size:16px;margin-top:8px;color:#c9c2b4}
+#project .tube{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;background:#0b0e13;overflow:hidden}
+#project .tube.upright{aspect-ratio:9/16;max-width:46dvh}
+#project .tube img{height:100%;object-fit:cover}
+#project .tube .btn{position:absolute;left:12px;bottom:12px}
+#project .films .tube .btn,#project .pics .tube .btn{left:8px;bottom:8px;min-height:32px;padding:0 10px;font-size:14px}
 #project .specs>div{padding:12px 0;border-bottom:1px solid #f6efe030}
 #project .row{margin:0}
+#project .end .btn{white-space:normal}
 #project .end{margin-top:56px}
 @media(max-width:760px){#project section,#project .tall{grid-template-columns:minmax(0,1fr)}#project .tall{gap:28px}#project .facts{grid-template-columns:minmax(0,1fr);gap:16px}#project .end .btn{width:100%;min-height:52px;white-space:normal}}
 .flat #project{background:var(--night)}

@@ -1,24 +1,33 @@
-import { BUILDINGS } from './data.js';
-import { slotX, slotFromHash, settle, makeWheel, clampSlot, wantsProject } from './nav.js';
+import { BUILDINGS, DIRECTORY, PAGES, homeOf, titleOf } from './data.js';
+import { slotX, slotFromHash, settle, makeWheel, clampSlot, idFromHash, wantsProject } from './nav.js';
 import { $, openPanel, buildList, setBuilding, setHint, setAgain, panelOpen } from './ui.js';
 import { loadProject, openProject, closeProject, projectOpen, peek } from './project.js';
 import { sound } from './sound.js';
 
 const n = BUILDINGS.length, ids = BUILDINGS.map(b => b.id), still = matchMedia('(prefers-reduced-motion: reduce)').matches, canvas = $('street');
-let idx = slotFromHash(location.hash, ids), pushed = false, opening = false, stage = null, list = [], goTo = null;
+let idx = slotFromHash(location.hash, ids), opening = false, current = null, stage = null, list = [], goTo = null;
 const openList = () => { if (!$('list').open) $('list').showModal(); };
 // Opens a full project page. It gets its own address, so the phone's back button returns to the street.
 async function dive(id, push = true) {
-  if (opening) return; opening = true; const i = ids.indexOf(id), flat = document.body.classList.contains('flat'); if ($('list').open && !flat) $('list').close(); goTo?.(i, push);
-  try { const d = await loadProject(id); if (idx !== i && !flat) return; openProject(d, { next: !flat && (() => goTo?.(i + 1)), closed: jumped => { const back = pushed; pushed = false; if (jumped) return; try { if (back) history.back(); else history.replaceState(null, '', `#${id}`); } catch { /* some viewers refuse this */ } } }); }
-  catch (e) { console.warn('The project page could not open, showing the short card.', e); openPanel(BUILDINGS[i]); return; } finally { opening = false; }
-  if (push) try { history.pushState(null, '', `#${id}/project`); pushed = true; } catch { /* some viewers refuse this */ }
+  if (opening) return; opening = true; const home = homeOf(id), i = ids.indexOf(home), flat = document.body.classList.contains('flat'), inside = projectOpen();
+  if (!inside) { if ($('panel').open) $('panel').close(); if ($('list').open && !flat) $('list').close(); if (goTo) goTo(i, push); else { idx = i; if (push) try { history.replaceState(null, '', `#${home}`); } catch { /* some viewers refuse this */ } } }
+  try {
+    const d = await loadProject(id); if ((!flat && idx !== i) || inside !== projectOpen() || (!push && asked() !== id)) return; // the visitor went somewhere else while it loaded
+    const ways = [], names = PAGES.filter(p => homeOf(p) === 'directory'), after = names[names.indexOf(id) + 1];
+    if (home === 'directory') { if (after) ways.push([`Next project: ${titleOf(after)}`, () => dive(after)]); }
+    else { const pair = PAGES.find(p => p !== id && homeOf(p) === home); if (!flat) ways.push([`Next building: ${BUILDINGS[i + 1].title}`, () => { closeProject(); goTo?.(i + 1); }]); if (pair) ways.push([`See ${titleOf(pair)}`, () => dive(pair)]); }
+    openProject(d, { ways, back: flat ? 'Back to the list' : 'Back to the street', closed: jumped => { current = null; if (jumped) return; try { if (history.state?.street) history.back(); else history.replaceState(null, '', `#${home}`); } catch { /* some viewers refuse this */ } } }); current = id;
+  } catch (e) { console.warn('The project page could not open, showing the short card.', e); if (inside) $('project').close(); openPanel({ ...(BUILDINGS.find(b => b.id === id) || DIRECTORY.find(b => b.id === id) || { id, title: titleOf(id), text: BUILDINGS[i].text }), failed: true }); return; } finally { opening = false; const now = asked(); if (!push && now && now !== id) dive(now, false); }
+  if (push) try { if (inside) history.replaceState(history.state, '', `#${id}/project`); else history.pushState({ street: 1 }, '', `#${id}/project`); } catch { /* some viewers refuse this */ }
 }
+// The page the address asks for, if there is one.
+const asked = () => { const id = idFromHash(location.hash); return wantsProject(location.hash) && PAGES.includes(id) ? id : null; };
+addEventListener('hashchange', () => { const i = slotFromHash(location.hash, ids), id = asked(); if (projectOpen() && id !== current) closeProject(); if (i !== idx) { if (goTo) goTo(i, false); else idx = i; } if (id && !projectOpen()) dive(id, false); });
 buildList(null, dive); $('all').onclick = openList;
 
 try { stage = (await import('./stage.js')).createStage(canvas, n); } catch (e) { console.warn('3D is not available, showing the list instead.', e); document.body.classList.add('flat'); $('list').show(); }
 if (stage) try { await run(); } catch (e) { console.warn('The street could not start, showing the list instead.', e); stage = null; window.__street = null; document.body.classList.remove('ready'); document.body.classList.add('flat'); buildList(null, dive); if (!$('list').open) $('list').show(); }
-if (wantsProject(location.hash) && BUILDINGS[idx].full) dive(ids[idx], false);
+if (asked()) dive(asked(), false);
 
 async function run() {
   let camX = slotX(idx), camV = 0, drag = 0, road = null, press = null, used = false, idle = 0, demoed = new Set(), shown = null, path = null, time = 0, moving = 0, warming = false, rested = 0, inn = 0, last = performance.now();
@@ -38,11 +47,10 @@ async function run() {
     if (still && moved) { camX = slotX(idx); camV = 0; want.x = at.x = camX; want.y = at.y = 8; if (ids[idx] !== 'directory') rest(); }
   };
   buildList(goTo, dive); list[idx].enter(); setBuilding(idx, false); setAgain(list[idx]); if (still && ids[idx] !== 'directory') rest();
-  addEventListener('hashchange', () => { const i = slotFromHash(location.hash, ids), full = wantsProject(location.hash) && BUILDINGS[i].full; if (projectOpen() && !full) { pushed = false; closeProject(); } if (i !== idx) goTo(i, false); if (full && !projectOpen()) dive(ids[i], false); });
 
   /* controls */
   $('prev').onclick = () => goTo(idx - 1); $('next').onclick = () => goTo(idx + 1);
-  $('open').onclick = () => ids[idx] === 'directory' ? openList() : BUILDINGS[idx].full ? dive(ids[idx]) : openPanel(BUILDINGS[idx]);
+  $('open').onclick = () => ids[idx] === 'directory' ? openList() : dive(ids[idx]);
   $('sound').onclick = () => { const on = sound.toggle(); $('sound').textContent = on ? 'Mute' : 'Unmute'; $('sound').setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on'); };
   const wheel = makeWheel(); addEventListener('wheel', e => { if (panelOpen() || e.ctrlKey) return; e.preventDefault(); const s = wheel(Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, e.timeStamp); if (s) goTo(idx + s); }, { passive: false });
   addEventListener('keydown', e => { if (panelOpen() || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') goTo(idx + 1); else if (e.key === 'ArrowLeft') goTo(idx - 1); else if (e.target === canvas && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); used = true; path = null; want.x = slotX(idx); want.y = 8; list[idx].finish(); } });
