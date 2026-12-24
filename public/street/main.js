@@ -1,24 +1,27 @@
 import { BUILDINGS, DIRECTORY, PAGES, homeOf, titleOf } from './data.js';
-import { slotX, slotFromHash, settle, makeWheel, clampSlot, idFromHash, wantsProject } from './nav.js';
+import { slotX, slotFromHash, settle, makeWheel, clampSlot, idFromHash, wantsProject, hashFromOpen } from './nav.js';
 import { $, openPanel, buildList, setBuilding, setHint, setAgain, panelOpen } from './ui.js';
 import { loadProject, openProject, closeProject, projectOpen, peek } from './project.js';
 import { sound } from './sound.js';
 
 const n = BUILDINGS.length, ids = BUILDINGS.map(b => b.id), still = matchMedia('(prefers-reduced-motion: reduce)').matches, canvas = $('street');
+// The street is also the front page, where assets load from /street/, so addresses are written in full.
+const address = hash => location.pathname + location.search + hash, cards = DIRECTORY.filter(d => d.page).map(d => d.id);
+const linked = hashFromOpen(location.search, PAGES, cards); if (linked) try { history.replaceState(null, '', location.pathname + linked); } catch { /* some viewers refuse this */ }
 let idx = slotFromHash(location.hash, ids), opening = false, current = null, stage = null, list = [], goTo = null;
 const openList = () => { if (!$('list').open) $('list').showModal(); };
 // Opens a full project page. It gets its own address, so the phone's back button returns to the street.
 async function dive(id, push = true) {
   if (opening) return; opening = true; const home = homeOf(id), i = ids.indexOf(home), flat = document.body.classList.contains('flat'), inside = projectOpen();
-  if (!inside) { if ($('panel').open) $('panel').close(); if ($('list').open && !flat) $('list').close(); if (goTo) goTo(i, push); else { idx = i; if (push) try { history.replaceState(null, '', `#${home}`); } catch { /* some viewers refuse this */ } } }
+  if (!inside) { if ($('panel').open) $('panel').close(); if ($('list').open && !flat) $('list').close(); if (goTo) goTo(i, push); else { idx = i; if (push) try { history.replaceState(null, '', address(`#${home}`)); } catch { /* some viewers refuse this */ } } }
   try {
     const d = await loadProject(id); if ((!flat && idx !== i) || inside !== projectOpen() || (!push && asked() !== id)) return; // the visitor went somewhere else while it loaded
     const ways = [], names = PAGES.filter(p => homeOf(p) === 'directory'), after = names[names.indexOf(id) + 1];
     if (home === 'directory') { if (after) ways.push([`Next project: ${titleOf(after)}`, () => dive(after)]); }
     else { const pair = PAGES.find(p => p !== id && homeOf(p) === home); if (!flat) ways.push([`Next building: ${BUILDINGS[i + 1].title}`, () => { closeProject(); goTo?.(i + 1); }]); if (pair) ways.push([`See ${titleOf(pair)}`, () => dive(pair)]); }
-    openProject(d, { ways, back: flat ? 'Back to the list' : 'Back to the street', closed: jumped => { current = null; if (jumped) return; try { if (history.state?.street) history.back(); else history.replaceState(null, '', `#${home}`); } catch { /* some viewers refuse this */ } } }); current = id;
+    openProject(d, { ways, back: flat ? 'Back to the list' : 'Back to the street', closed: jumped => { current = null; if (jumped) return; try { if (history.state?.street) history.back(); else history.replaceState(null, '', address(`#${home}`)); } catch { /* some viewers refuse this */ } } }); current = id;
   } catch (e) { console.warn('The project page could not open, showing the short card.', e); if (inside) $('project').close(); openPanel({ ...(BUILDINGS.find(b => b.id === id) || DIRECTORY.find(b => b.id === id) || { id, title: titleOf(id), text: BUILDINGS[i].text }), failed: true }); return; } finally { opening = false; const now = asked(); if (!push && now && now !== id) dive(now, false); }
-  if (push) try { if (inside) history.replaceState(history.state, '', `#${id}/project`); else history.pushState({ street: 1 }, '', `#${id}/project`); } catch { /* some viewers refuse this */ }
+  if (push) try { if (inside) history.replaceState(history.state, '', address(`#${id}/project`)); else history.pushState({ street: 1 }, '', address(`#${id}/project`)); } catch { /* some viewers refuse this */ }
 }
 // The page the address asks for, if there is one.
 const asked = () => { const id = idFromHash(location.hash); return wantsProject(location.hash) && PAGES.includes(id) ? id : null; };
@@ -27,7 +30,7 @@ buildList(null, dive); $('all').onclick = openList;
 
 try { stage = (await import('./stage.js')).createStage(canvas, n); } catch (e) { console.warn('3D is not available, showing the list instead.', e); document.body.classList.add('flat'); $('list').show(); }
 if (stage) try { await run(); } catch (e) { console.warn('The street could not start, showing the list instead.', e); stage = null; window.__street = null; document.body.classList.remove('ready'); document.body.classList.add('flat'); buildList(null, dive); if (!$('list').open) $('list').show(); }
-if (asked()) dive(asked(), false);
+if (asked()) dive(asked(), false); else { const card = DIRECTORY.find(d => d.page && d.id === idFromHash(location.hash)); if (card) openPanel(card); }
 
 async function run() {
   let camX = slotX(idx), camV = 0, drag = 0, road = null, press = null, used = false, idle = 0, demoed = new Set(), shown = null, path = null, time = 0, moving = 0, warming = false, rested = 0, inn = 0, last = performance.now();
@@ -43,7 +46,7 @@ async function run() {
 
   goTo = (i, hash = true) => {
     i = clampSlot(i, n); const moved = i !== idx; if (moved) { list[idx].pointer('out'); list[idx].leave(); sound.hush(); idx = i; build(idx).enter(); idle = 0; path = null; used = false; }
-    shown = !!list[idx].state().done; setBuilding(idx, shown); setAgain(list[idx]); if (hash) try { history.replaceState(null, '', `#${ids[idx]}`); } catch { /* some viewers refuse this; the street still works */ }
+    shown = !!list[idx].state().done; setBuilding(idx, shown); setAgain(list[idx]); if (hash) try { history.replaceState(null, '', address(`#${ids[idx]}`)); } catch { /* some viewers refuse this; the street still works */ }
     if (still && moved) { camX = slotX(idx); camV = 0; want.x = at.x = camX; want.y = at.y = 8; if (ids[idx] !== 'directory') rest(); }
   };
   buildList(goTo, dive); list[idx].enter(); setBuilding(idx, false); setAgain(list[idx]); if (still && ids[idx] !== 'directory') rest();

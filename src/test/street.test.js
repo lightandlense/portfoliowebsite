@@ -3,9 +3,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { PROJECTS as CASES } from '../os/data/projects';
 import { REELS_PAGE } from '../os/data/reels-page';
 import { GLANCE } from '../os/data/glance';
+import { LAUNCHERS } from '../os/launchers';
 import { RESUME } from '../os/data/resume';
 import { BUILDINGS, DIRECTORY, GROUPS, PAGES, PROJECT_IDS, homeOf, titleOf, projectUrl, siteUrl } from '../../public/street/data.js';
-import { slotX, slotFromHash, wantsProject, settle, nearest, makeWheel, SPACING } from '../../public/street/nav.js';
+import { slotX, slotFromHash, hashFromOpen, wantsProject, settle, nearest, makeWheel, SPACING } from '../../public/street/nav.js';
 
 const PROJECTS = [...CASES, REELS_PAGE], real = PROJECTS.map((p) => p.id), listed = [...PROJECT_IDS, ...DIRECTORY.filter((d) => !d.page).map((d) => d.id)];
 
@@ -44,6 +45,14 @@ describe('full project pages', () => {
     expect(words(page.body)).toEqual(words(p.body)); expect(page.glance).toEqual(p.glance ?? GLANCE[p.slug]); expect(page.links).toEqual(p.links);
     page.body.forEach((b) => expect([...drawn, 'h']).toContain(b.type));
     [...JSON.stringify(page).matchAll(/"src":"([^"]+)"/g)].forEach(([, f]) => { expect(existsSync(`public/street/${f}`), f).toBe(true); if (f.endsWith('.mp4')) expect(existsSync(`public/street/${f.replace('.mp4', '-poster.jpg')}`), f).toBe(true); });
+  });
+});
+
+describe('links from the older site', () => {
+  const cards = DIRECTORY.filter((d) => d.page).map((d) => d.id), open = (v) => hashFromOpen(`?open=${v}`, PAGES, cards);
+  it.each(LAUNCHERS.map((l) => l.id))('?open=%s still opens something', (id) => { expect(open(id)).toBe(id.startsWith('project:') || id === 'reels' ? `#${id.replace('project:', '')}/project` : cards.includes(id) ? `#${id}` : '#directory'); });
+  it('copes with several, a trailing dot, and names that never existed', () => {
+    expect(open('nope,project:paintsong,about')).toBe('#paintsong/project'); expect(open('project:ad-variants.')).toBe('#ad-variants/project'); expect(open('project:nope')).toBe(null); expect(hashFromOpen('', PAGES, cards)).toBe(null);
   });
 });
 

@@ -111,7 +111,6 @@ export const PROJECTS = [
         { label: 'Calibration', value: '4-point perspective homography, Gaussian elimination, ~30 second setup' },
         { label: 'Hardware', value: 'Any USB camera plus any HDMI projector. Mini PC sufficient for permanent install.' },
         { label: 'Toolkit', value: '25 mechanics, 2 physical block types, browser-based level editor' },
-        { label: 'Source', value: 'Open source — github.com/lightandlense/ball-fall-editor' },
       ]},
       { type: 'h', text: 'Key Takeaways' },
       { type: 'takeaways', items: [
@@ -120,7 +119,7 @@ export const PROJECTS = [
         { num: '03', title: 'Replicable Without Specialists', text: 'The system runs on any USB camera and any HDMI projector. A venue with a laptop and a short-throw projector can install it in an afternoon. Marker cards are paper, replaceable on the spot. The system is open source.' },
       ]},
     ],
-    links: [{ kind: 'source', label: 'View on GitHub', url: 'https://github.com/lightandlense/ball-fall-editor' }],
+    links: [],
     accent: '#00d26a',
     icon: { glyph: '🏭', color: '#00d26a' },
   },
