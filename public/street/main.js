@@ -1,18 +1,27 @@
 import { BUILDINGS } from './data.js';
-import { slotX, slotFromHash, settle, makeWheel, clampSlot } from './nav.js';
+import { slotX, slotFromHash, settle, makeWheel, clampSlot, wantsProject } from './nav.js';
 import { $, openPanel, buildList, setBuilding, setHint, setAgain, panelOpen } from './ui.js';
+import { loadProject, openProject, closeProject, projectOpen, peek } from './project.js';
 import { sound } from './sound.js';
 
 const n = BUILDINGS.length, ids = BUILDINGS.map(b => b.id), still = matchMedia('(prefers-reduced-motion: reduce)').matches, canvas = $('street');
-let idx = slotFromHash(location.hash, ids), stage = null, list = [], goTo = null;
+let idx = slotFromHash(location.hash, ids), pushed = false, opening = false, stage = null, list = [], goTo = null;
 const openList = () => { if (!$('list').open) $('list').showModal(); };
-buildList(null); $('all').onclick = openList;
+// Opens a full project page. It gets its own address, so the phone's back button returns to the street.
+async function dive(id, push = true) {
+  if (opening) return; opening = true; const i = ids.indexOf(id), flat = document.body.classList.contains('flat'); if ($('list').open && !flat) $('list').close(); goTo?.(i, push);
+  try { const d = await loadProject(id); if (idx !== i && !flat) return; openProject(d, { next: !flat && (() => goTo?.(i + 1)), closed: jumped => { const back = pushed; pushed = false; if (jumped) return; try { if (back) history.back(); else history.replaceState(null, '', `#${id}`); } catch { /* some viewers refuse this */ } } }); }
+  catch (e) { console.warn('The project page could not open, showing the short card.', e); openPanel(BUILDINGS[i]); return; } finally { opening = false; }
+  if (push) try { history.pushState(null, '', `#${id}/project`); pushed = true; } catch { /* some viewers refuse this */ }
+}
+buildList(null, dive); $('all').onclick = openList;
 
 try { stage = (await import('./stage.js')).createStage(canvas, n); } catch (e) { console.warn('3D is not available, showing the list instead.', e); document.body.classList.add('flat'); $('list').show(); }
-if (stage) try { await run(); } catch (e) { console.warn('The street could not start, showing the list instead.', e); stage = null; window.__street = null; document.body.classList.remove('ready'); document.body.classList.add('flat'); buildList(null); if (!$('list').open) $('list').show(); }
+if (stage) try { await run(); } catch (e) { console.warn('The street could not start, showing the list instead.', e); stage = null; window.__street = null; document.body.classList.remove('ready'); document.body.classList.add('flat'); buildList(null, dive); if (!$('list').open) $('list').show(); }
+if (wantsProject(location.hash) && BUILDINGS[idx].full) dive(ids[idx], false);
 
 async function run() {
-  let camX = slotX(idx), camV = 0, drag = 0, road = null, press = null, used = false, idle = 0, demoed = new Set(), shown = null, path = null, time = 0, moving = 0, warming = false, rested = 0, last = performance.now();
+  let camX = slotX(idx), camV = 0, drag = 0, road = null, press = null, used = false, idle = 0, demoed = new Set(), shown = null, path = null, time = 0, moving = 0, warming = false, rested = 0, inn = 0, last = performance.now();
   const at = { x: camX - 11, y: 4 }, want = { ...at };
   const sweep = (pts, secs) => { path = { pts: [[want.x - slotX(idx), want.y], ...pts], t: 0, secs, slot: idx }; };
   const ctx = i => ({ id: ids[i], sound, still, sweep, gl: stage.gl, eye: () => stage.eye, light: () => stage.level > 0 || innerWidth < 700, openEntry: openPanel, openList });
@@ -28,12 +37,12 @@ async function run() {
     shown = !!list[idx].state().done; setBuilding(idx, shown); setAgain(list[idx]); if (hash) try { history.replaceState(null, '', `#${ids[idx]}`); } catch { /* some viewers refuse this; the street still works */ }
     if (still && moved) { camX = slotX(idx); camV = 0; want.x = at.x = camX; want.y = at.y = 8; if (ids[idx] !== 'directory') rest(); }
   };
-  buildList(goTo); list[idx].enter(); setBuilding(idx, false); setAgain(list[idx]); if (still && ids[idx] !== 'directory') rest();
-  addEventListener('hashchange', () => { const i = slotFromHash(location.hash, ids); if (i !== idx) goTo(i, false); });
+  buildList(goTo, dive); list[idx].enter(); setBuilding(idx, false); setAgain(list[idx]); if (still && ids[idx] !== 'directory') rest();
+  addEventListener('hashchange', () => { const i = slotFromHash(location.hash, ids), full = wantsProject(location.hash) && BUILDINGS[i].full; if (projectOpen() && !full) { pushed = false; closeProject(); } if (i !== idx) goTo(i, false); if (full && !projectOpen()) dive(ids[i], false); });
 
   /* controls */
   $('prev').onclick = () => goTo(idx - 1); $('next').onclick = () => goTo(idx + 1);
-  $('open').onclick = () => ids[idx] === 'directory' ? openList() : openPanel(BUILDINGS[idx]);
+  $('open').onclick = () => ids[idx] === 'directory' ? openList() : BUILDINGS[idx].full ? dive(ids[idx]) : openPanel(BUILDINGS[idx]);
   $('sound').onclick = () => { const on = sound.toggle(); $('sound').textContent = on ? 'Mute' : 'Unmute'; $('sound').setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on'); };
   const wheel = makeWheel(); addEventListener('wheel', e => { if (panelOpen() || e.ctrlKey) return; e.preventDefault(); const s = wheel(Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, e.timeStamp); if (s) goTo(idx + s); }, { passive: false });
   addEventListener('keydown', e => { if (panelOpen() || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') goTo(idx + 1); else if (e.key === 'ArrowLeft') goTo(idx - 1); else if (e.target === canvas && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); used = true; path = null; want.x = slotX(idx); want.y = 8; list[idx].finish(); } });
@@ -61,7 +70,7 @@ async function run() {
   function step(dt) {
     time += dt; const goal = slotX(idx);
     if (!road) { const w = 7.2, a = w * w * (goal - camX) - 2 * w * camV; camV += a * dt; const d = camV * dt; camX += d; if (!used || !press) { want.x += d; at.x += d; } if (Math.abs(goal - camX) < .002 && Math.abs(camV) < .01) { camX = goal; camV = 0; } }
-    const settled = Math.abs(goal - camX) < 1.5 && !road; stage.moveTo(Math.min(slotX(n - 1) + 6, Math.max(-6, camX + drag)));
+    const settled = Math.abs(goal - camX) < 1.5 && !road; const to = projectOpen() ? 1 : 0; inn = still ? to : inn + (to - inn) * (1 - Math.exp(-dt * 5)); stage.moveTo(Math.min(slotX(n - 1) + 6, Math.max(-6, camX + drag)), inn);
     if (!used && settled) { idle += dt; if (!demoed.has(idx) && idle > (demoed.size ? 2.2 : .5)) { demoed.add(idx); if (still) { want.x = goal; want.y = 8; } else list[idx].demo(); } }
     if (path && path.slot === idx) { path.t += dt; const k = Math.min(1, path.t / path.secs) * (path.pts.length - 1), i = Math.min(path.pts.length - 2, Math.floor(k)), f = k - i, e = f * f * (3 - 2 * f), [a, b] = [path.pts[i], path.pts[i + 1]]; want.x = goal + a[0] + (b[0] - a[0]) * e; want.y = a[1] + (b[1] - a[1]) * e; if (path.t >= path.secs) path = null; }
     const px = at.x, py = at.y, k = 1 - Math.exp(-dt * 9); at.x += (want.x - at.x) * k; at.y += (want.y - at.y) * k;
@@ -76,7 +85,7 @@ async function run() {
   addEventListener('resize', () => { if (panelOpen()) stage.render(still ? 0 : time); });
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); document.body.classList.remove('ready'); document.body.classList.add('flat'); if (!$('list').open) $('list').show(); });
   // Screens faster than 60 Hz skip frames, which keeps phones cool.
-  function frame(now) { const ms = now - last; if (ms < 12) { requestAnimationFrame(frame); return; } last = now; if (!document.hidden && !panelOpen()) { step(Math.min(.05, Math.max(.001, ms / 1000))); stage.render(still ? 0 : time); if (!warming) stage.pace(ms); } requestAnimationFrame(frame); }
+  function frame(now) { const ms = now - last; if (ms < 12) { requestAnimationFrame(frame); return; } last = now; if (!document.hidden && (!panelOpen() || peek() > .02)) { step(Math.min(.05, Math.max(.001, ms / 1000))); stage.render(still ? 0 : time); if (!warming) stage.pace(ms); } requestAnimationFrame(frame); }
   // Used by the automatic checks to run time forward without waiting.
   window.__street = { px: (x, y) => stage.toScreen(slotX(idx) + x, y), run(s) { for (let i = 0; i < s * 60; i++) step(1 / 60); stage.render(still ? 0 : time); }, aim(x, y) { aim({ x: slotX(idx) + x, y }); }, goTo, get state() { return { idx, id: ids[idx], camX: +camX.toFixed(2), level: stage.level, ...list[idx].state() }; } };
   document.body.classList.add('ready'); if (location.search.includes('hold')) { step(.016); stage.render(still ? 0 : time); } else requestAnimationFrame(t => { last = t; frame(t); });

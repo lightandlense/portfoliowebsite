@@ -52,8 +52,10 @@ gl_FragColor=vec4(base+c*mix(.2,.62,pud),1.);
     // Screen point to a point on the building line, in street metres. Below y = 0 means the road.
     toWall(px, py) { ray.setFromCamera(v2.set(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2), cam); return ray.ray.intersectPlane(plane, hit) ? { x: hit.x, y: hit.y } : null; },
     toScreen(x, y) { hit.set(x, y, 0).project(cam); return [(hit.x + 1) / 2 * innerWidth, (1 - hit.y) / 2 * innerHeight]; },
-    moveTo(x) {
-      cam.position.set(x, 3.1, D); cam.lookAt(x, lookY, 0); cam.updateMatrixWorld(); mcam.position.set(x, -3.1, D); mcam.lookAt(x, -lookY, 0); mcam.updateMatrixWorld();
+    // `inn` goes from 0 on the road to 1 close to the building, which then sits in the top half of the screen.
+    moveTo(x, inn = 0) {
+      const d = D * (1 - .16 * inn), look = lookY + (cam.aspect < .9 ? -5.4 : -3.4) * inn;
+      cam.position.set(x, 3.1, d); cam.lookAt(x, look, 0); cam.updateMatrixWorld(); mcam.position.set(x, -3.1, d); mcam.lookAt(x, -look, 0); mcam.updateMatrixWorld();
       sky.position.x = road.position.x = moonAim.position.x = x; moon.position.set(x + 9, 16, 12); lamp.position.set(x + off[0], projector.lensY * rig.scale.x, off[1]); rig.position.set(x + off[0], 0, off[1]);
       for (const g of fixed) g.visible = Math.abs(g.position.x - x) < halfW + 7;
     },

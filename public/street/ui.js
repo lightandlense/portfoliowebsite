@@ -15,8 +15,8 @@ export function openPanel(d) {
   body.append(el('div', { className: 'in' }, el('h2', { id: 'panel-title', textContent: d.title }), el('p', { textContent: d.text }), row));
   if ($('list').open && !document.body.classList.contains('flat')) $('list').close(); if (!p.open) p.showModal();
 }
-export function buildList(goTo) {
-  const line = (d, i) => { const li = el('li'), a = d.page ? el('button', { type: 'button', textContent: d.title, onclick: () => openPanel(d) }) : el('a', { href: projectUrl(d.id, host), textContent: d.title });
+export function buildList(goTo, openFull) {
+  const line = (d, i) => { const li = el('li'), a = d.page || (d.full && openFull) ? el('button', { type: 'button', textContent: d.title, onclick: () => d.page ? openPanel(d) : openFull(d.id) }) : el('a', { href: projectUrl(d.id, host), textContent: d.title });
     if (d.img) li.append(el('img', { src: d.img, alt: '', loading: 'lazy' })); li.append(a); if (goTo && i !== undefined) li.append(el('button', { className: 'visit', type: 'button', textContent: 'Play it', ariaLabel: `Play ${d.title} on the street`, onclick: () => { $('list').close(); goTo(i); } })); return li; };
   $('list-street').replaceChildren(...BUILDINGS.filter(b => b.id !== 'directory').map((b, i) => line(b, i))); $('list-more').replaceChildren(...DIRECTORY.map(d => line(d)));
 }
@@ -26,8 +26,8 @@ export function setBuilding(i, played) {
   document.title = `${b.title} | Light & Lense`;
 }
 export function setHint(i, played) { const b = BUILDINGS[i], t = played ? (still && b.still) || b.play : b.idle; if ($('hint').textContent !== t) $('hint').textContent = t; }
-for (const d of document.querySelectorAll('dialog')) { d.addEventListener('click', e => { if (e.target === d) d.close(); }); d.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => d.close(); }); }
+for (const d of document.querySelectorAll('#panel,#list')) { d.addEventListener('click', e => { if (e.target === d) d.close(); }); d.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => d.close(); }); }
 // The one extra button a building can ask for, such as "Clear wall".
 export function setAgain(b) { const a = $('again'); a.hidden = !b.again; if (b.again) { a.textContent = b.again.label; a.onclick = b.again.run; } }
-export const panelOpen = () => $('panel').open || $('list').open;
+export const panelOpen = () => $('panel').open || $('list').open || $('project').open;
 export { $ };
