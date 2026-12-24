@@ -200,7 +200,7 @@ export function ArtSceneCanvas({ standalone = false, resetTrigger }) {
     <div className={standalone ? 'art-scene' : 'art-scene art-scene--embedded'}>
       {standalone && (
         <>
-          <Link to="/" className="art-scene__back">← OS</Link>
+          <Link to="/" className="art-scene__back">← Back</Link>
           <button className="art-scene__reset" onClick={() => dispatch({ type: 'RESET' })}>Reset</button>
           <button
             className="art-scene__edit-positions"

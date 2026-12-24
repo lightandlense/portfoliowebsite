@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
 import AiHairExtensions from './pages/work/AiHairExtensions';
@@ -13,10 +14,17 @@ import ProjectPage from './pages/work/ProjectPage';
 import { OSApp } from './os/OSApp';
 import { ArtScene } from './pages/ArtScene';
 
+// The front page is the street, a separate page, so leaving for it (or for an address that does not exist) is a full page load.
+function ToStreet() {
+  useEffect(() => window.location.replace(import.meta.env.DEV ? '/street/index.html' : '/'), []);
+  return null;
+}
+
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<OSApp />} />
+      <Route path="/" element={<ToStreet />} />
+      <Route path="/desktop" element={<OSApp />} />
       <Route path="/art-scene" element={<ArtScene />} />
       <Route path="/classic" element={<Home />} />
       <Route path="/classic/work/ai-hair-extensions" element={<AiHairExtensions />} />
@@ -29,6 +37,7 @@ export default function App() {
       <Route path="/classic/work/chromotion" element={<Chromotion />} />
       <Route path="/classic/work/real-time-experiments" element={<RealTimeExperiments />} />
       <Route path="/classic/work/:slug" element={<ProjectPage />} />
+      <Route path="*" element={<ToStreet />} />
     </Routes>
   );
 }
