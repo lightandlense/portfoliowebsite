@@ -1,12 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
-import { PROJECTS } from '../os/data/projects';
+import { PROJECTS as CASES } from '../os/data/projects';
+import { REELS_PAGE } from '../os/data/reels-page';
 import { GLANCE } from '../os/data/glance';
 import { RESUME } from '../os/data/resume';
 import { BUILDINGS, DIRECTORY, GROUPS, PAGES, PROJECT_IDS, homeOf, titleOf, projectUrl, siteUrl } from '../../public/street/data.js';
 import { slotX, slotFromHash, wantsProject, settle, nearest, makeWheel, SPACING } from '../../public/street/nav.js';
 
-const real = PROJECTS.map((p) => p.id), listed = [...PROJECT_IDS, ...DIRECTORY.filter((d) => !d.page).map((d) => d.id)];
+const PROJECTS = [...CASES, REELS_PAGE], real = PROJECTS.map((p) => p.id), listed = [...PROJECT_IDS, ...DIRECTORY.filter((d) => !d.page).map((d) => d.id)];
 
 describe('street data', () => {
   it('only links to projects that exist, each once', () => {
@@ -25,6 +26,7 @@ describe('street data', () => {
   it('uses the job-application link format', () => {
     expect(projectUrl('paintsong', 'portfolio.lightandlense.com')).toBe('/?open=project:paintsong');
     expect(projectUrl('paintsong', 'elsewhere')).toBe('https://portfolio.lightandlense.com/?open=project:paintsong');
+    expect(projectUrl('reels', 'localhost')).toBe('/?open=reels');
     expect(siteUrl('/a b.pdf', 'localhost')).toBe('/a%20b.pdf');
   });
 });
@@ -39,7 +41,7 @@ describe('full project pages', () => {
   });
   it.each(PAGES)('%s matches its case study, and every block and file is there', (id) => {
     const page = JSON.parse(readFileSync(`public/street/projects/${id}.json`, 'utf8')), p = PROJECTS.find((x) => x.id === id);
-    expect(words(page.body)).toEqual(words(p.body)); expect(page.glance).toEqual(GLANCE[p.slug]); expect(page.links).toEqual(p.links);
+    expect(words(page.body)).toEqual(words(p.body)); expect(page.glance).toEqual(p.glance ?? GLANCE[p.slug]); expect(page.links).toEqual(p.links);
     page.body.forEach((b) => expect([...drawn, 'h']).toContain(b.type));
     [...JSON.stringify(page).matchAll(/"src":"([^"]+)"/g)].forEach(([, f]) => { expect(existsSync(`public/street/${f}`), f).toBe(true); if (f.endsWith('.mp4')) expect(existsSync(`public/street/${f.replace('.mp4', '-poster.jpg')}`), f).toBe(true); });
   });

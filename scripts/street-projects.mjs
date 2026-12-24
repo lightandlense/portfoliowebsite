@@ -6,7 +6,7 @@ import { copyFileSync, existsSync, mkdirSync, statSync, writeFileSync } from 'no
 import { basename, extname } from 'node:path';
 
 const load = async (f) => { const r = await build({ entryPoints: [f], bundle: true, format: 'esm', write: false }); return import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].text).toString('base64')); };
-const { PROJECTS } = await load('src/os/data/projects.js'), { GLANCE } = await load('src/os/data/glance.js');
+const PROJECTS = [...(await load('src/os/data/projects.js')).PROJECTS, (await load('src/os/data/reels-page.js')).REELS_PAGE], { GLANCE } = await load('src/os/data/glance.js');
 const ff = (...a) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a]);
 const probe = (f, what) => execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', `stream=${what}`, '-of', 'csv=p=0:s=x', f]).toString().trim();
 const size = (f) => { const [w, h] = probe(f, 'width,height').split('x').map(Number); return { w, h }; };
@@ -46,6 +46,6 @@ for (const id of ids.length ? ids : PROJECTS.map((p) => p.id)) {
   const body = await Promise.all(p.body.map(block)), embed = p.hero.type === 'iframe' && p.hero.src.match(/embed\/([\w-]{11})/)?.[1];
   // The old site's drawn header has no file, so that page starts with the picture of the first experiment.
   const hero = embed ? { type: 'youtube', id: embed, thumb: await tube(embed) } : p.hero.type === 'interactive' ? { type: 'image', ...body.find((b) => b.type === 'experiment-cards').items[0].thumb } : item(p.hero);
-  writeFileSync(`public/street/projects/${id}.json`, JSON.stringify({ id, title: p.title, glance: GLANCE[p.slug], hero, body, links: p.links || [] }, null, 1) + '\n');
+  writeFileSync(`public/street/projects/${id}.json`, JSON.stringify({ id, title: p.title, glance: p.glance ?? GLANCE[p.slug], hero, body, links: p.links || [] }, null, 1) + '\n');
   console.log('wrote', id);
 }

@@ -26,6 +26,7 @@ export const BLOCKS = {
   pillars: b => el('ul', { className: 'points' }, ...b.items.map(i => el('li', {}, el('h4', { textContent: i.title }), el('p', { textContent: i.text })))),
   takeaways: b => BLOCKS.pillars(b),
   'video-grid': b => el('div', { className: 'films' }, ...b.items.map(v => fig(film(v), [el('strong', { textContent: v.label }), ' ' + v.caption]))),
+  reels: b => el('div', { className: 'pics' }, ...b.items.map(v => { const f = film(v, true); f.loop = false; f.classList.add('tap'); return fig(f, [el('strong', { textContent: v.label }), ' ' + v.caption]); })),
   'experiment-cards': b => el('div', { className: 'pics' }, ...b.items.map(v => fig(pic({ ...v.thumb, alt: v.title }), [el('strong', { textContent: v.title }), ' ' + v.desc, v.url && el('br'), v.url && out({ url: v.url, label: `Try ${v.title}` }, 'try')].filter(Boolean)))),
   specs: b => pairs(b.items.map(i => [i.label, i.value]), 'specs'),
 };
@@ -48,7 +49,9 @@ export function openProject(d, { ways, back, closed }) {
     el('div', { className: 'row end' }, ...ways.map(([label, run], i) => el('button', { className: i ? 'btn' : 'btn main', type: 'button', textContent: label, onclick: run })), el('button', { className: 'btn', type: 'button', textContent: back, onclick: () => box.close() })));
   $('project-back').textContent = back; onClose = closed; document.body.classList.add('inside'); if (!box.open) box.showModal(); box.scrollTop = 0; box.classList.remove('over'); $('project-title').focus({ preventScroll: true });
   eye?.disconnect(); eye = new IntersectionObserver(es => es.forEach(e => { if (still) return; if (e.isIntersecting) e.target.play().catch(() => { /* the visitor can press play */ }); else e.target.pause(); }), { root: box, threshold: .35 });
-  page.querySelectorAll('video').forEach(v => { v.muted = true; eye.observe(v); });
+  page.querySelectorAll('video:not(.tap)').forEach(v => { v.muted = true; eye.observe(v); });
+  // Reels wait for a tap, play with their sound, and only one plays at a time.
+  page.querySelectorAll('video.tap').forEach(v => { v.muted = false; v.onplay = () => page.querySelectorAll('video').forEach(o => o !== v && o.pause()); });
 }
 export function closeProject() { if (box.open) { quiet = true; box.close(); } }
 box.addEventListener('close', () => { eye?.disconnect(); page.replaceChildren(); document.body.classList.remove('inside'); const run = onClose, q = quiet; quiet = false; onClose = null; run?.(q); }); // emptying the page also stops every video

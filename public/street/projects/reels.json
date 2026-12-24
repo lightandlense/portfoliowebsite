@@ -1,0 +1,87 @@
+{
+ "id": "reels",
+ "title": "Reels",
+ "glance": {
+  "result": "91M+ combined views and 4.6M+ likes, including an Olympics reel commission for Milano Cortina 2026."
+ },
+ "hero": {
+  "type": "video",
+  "src": "media/reels/cosduregyp4.mp4",
+  "w": 540,
+  "h": 960
+ },
+ "body": [
+  {
+   "type": "h",
+   "text": "100 Years of Women's Fashion"
+  },
+  {
+   "type": "p",
+   "text": "AI-animated timeline of women's fashion from the 1910s through the 2010s. The piece that broke through. 59.9M views, 3.4M likes."
+  },
+  {
+   "type": "h",
+   "text": "More reels"
+  },
+  {
+   "type": "reels",
+   "items": [
+    {
+     "src": "media/reels/c6gu4kic0xf.mp4",
+     "label": "Olympic Uniforms: 100 Years",
+     "caption": "Commissioned by The Olympics for Milano Cortina 2026 promotion. A century of athlete uniforms in one continuous animation. 527K views, 13.6K likes.",
+     "w": 540,
+     "h": 960
+    },
+    {
+     "src": "media/reels/cqs9h-bpvsj.mp4",
+     "label": "100 Years of Hair & Makeup",
+     "caption": "A century of women's beauty standards as a single AI-animated reel. 13.8M views, 380K likes.",
+     "w": 540,
+     "h": 960
+    },
+    {
+     "src": "media/reels/co43avopogq.mp4",
+     "label": "100 Years of Men's Fashion",
+     "caption": "The men's counterpart to the original viral reel. Same prompt-travel approach, new century. 9.6M views, 346K likes.",
+     "w": 540,
+     "h": 960
+    },
+    {
+     "src": "media/reels/cpxh5hcom-p.mp4",
+     "label": "Mona Lisa: Across Cultures",
+     "caption": "Da Vinci's Mona Lisa morphing through ethnicities in a seamless loop. 3.4M views, 283K likes.",
+     "w": 540,
+     "h": 960
+    },
+    {
+     "src": "media/reels/cv-j7e7tf0b.mp4",
+     "label": "Mona Lisa: 100 Years of Fashion",
+     "caption": "The Mona Lisa restyled across a century of American women's fashion using prompt-travel. 1.7M views, 80.3K likes.",
+     "w": 540,
+     "h": 960
+    },
+    {
+     "src": "media/reels/cqdxindjcgn.mp4",
+     "label": "Pearl Earring: 8 Cultures",
+     "caption": "Vermeer's Girl with a Pearl Earring reimagined across eight cultural representations. 1.5M views, 79.9K likes.",
+     "w": 540,
+     "h": 960
+    },
+    {
+     "src": "media/reels/crbzhkssozf.mp4",
+     "label": "Disney Princesses: Anime",
+     "caption": "Loopback wave technique transforming Disney princesses into anime portraits. 1.1M views, 47.6K likes.",
+     "w": 540,
+     "h": 960
+    }
+   ]
+  }
+ ],
+ "links": [
+  {
+   "label": "Watch on Instagram",
+   "url": "https://www.instagram.com/lightnlense/"
+  }
+ ]
+}

@@ -37,7 +37,7 @@ export const DIRECTORY = [
   { id: 'spoonable', title: 'Spoonable', text: 'A recipe app for people with chronic illness. Each recipe is rated by how much energy it costs.' },
   { id: 'callitin', title: 'Callitin', text: 'A phone app for freelancers that sends a professional invoice in under a minute.' },
   { id: 'mystify', title: 'Mystify Festival App', text: 'The app for a three-day magic festival in Las Vegas, with an admin the staff run themselves.' },
-  { id: 'reels', page: true, title: 'Reels', text: '91M+ combined views and 4.6M+ likes, including an Olympics reel commission for Milano Cortina 2026.', more: { label: 'Watch on Instagram', href: 'https://www.instagram.com/lightnlense/' } },
+  { id: 'reels', title: 'Reels', text: '91M+ combined views and 4.6M+ likes, including an Olympics reel commission for Milano Cortina 2026.', more: { label: 'Watch on Instagram', href: 'https://www.instagram.com/lightnlense/' } },
   { id: 'about', page: true, title: 'About', text: 'Russell Klimas is the creative technologist behind Light & Lense, building interactive installations, projection-mapped experiences and real-time systems where the physical and digital meet.', more: { label: 'Read the resume', site: '/images/Russell Klimas - Creative Technology - Resume.pdf' } },
   { id: 'contact', page: true, title: 'Contact', text: 'Email lightandlense@gmail.com, or send a message on Instagram.', more: { label: 'Send an email', href: 'mailto:lightandlense@gmail.com' }, extra: { label: 'Instagram', href: 'https://www.instagram.com/lightnlense/' } },
   { id: 'resume', page: true, title: 'Resume', text: 'The creative technology resume, as a PDF.', more: { label: 'Open the resume', site: '/images/Russell Klimas - Creative Technology - Resume.pdf' } },
@@ -58,4 +58,4 @@ export const titleOf = id => [...BUILDINGS, ...DIRECTORY].find(b => b.id === id)
 
 const HOME = 'https://portfolio.lightandlense.com';
 export const siteUrl = (path, host = '') => (host === 'portfolio.lightandlense.com' || host === 'localhost' ? '' : HOME) + encodeURI(path);
-export const projectUrl = (id, host) => siteUrl(`/?open=project:${id}`, host);
+export const projectUrl = (id, host) => siteUrl(id === 'reels' ? '/?open=reels' : `/?open=project:${id}`, host);
