@@ -26,7 +26,7 @@ async function dive(id, push = true) {
 // The page the address asks for, if there is one.
 const asked = () => { const id = idFromHash(location.hash); return wantsProject(location.hash) && PAGES.includes(id) ? id : null; };
 addEventListener('hashchange', () => { const i = slotFromHash(location.hash, ids), id = asked(); if (projectOpen() && id !== current) closeProject(); if (i !== idx) { if (goTo) goTo(i, false); else idx = i; } if (id && !projectOpen()) dive(id, false); });
-buildList(null, dive); $('all').onclick = openList;
+buildList(null, dive); $('all').onclick = openList; $('reels').onclick = () => dive('reels');
 
 try { stage = (await import('./stage.js')).createStage(canvas, n); } catch (e) { console.warn('3D is not available, showing the list instead.', e); document.body.classList.add('flat'); $('list').show(); }
 if (stage) try { await run(); } catch (e) { console.warn('The street could not start, showing the list instead.', e); stage = null; window.__street = null; document.body.classList.remove('ready'); document.body.classList.add('flat'); buildList(null, dive); if (!$('list').open) $('list').show(); }

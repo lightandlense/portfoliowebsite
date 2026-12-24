@@ -340,10 +340,6 @@ export default function GizmoFactory() {
                             <span className="cs__spec-label">Toolkit</span>
                             <span className="cs__spec-value">25 mechanics, 2 physical block types, browser-based level editor</span>
                         </div>
-                        <div className="cs__spec">
-                            <span className="cs__spec-label">Source</span>
-                            <span className="cs__spec-value">Open source on GitHub — github.com/lightandlense/ball-fall-editor</span>
-                        </div>
                     </div>
                 </motion.section>
 
@@ -386,7 +382,7 @@ export default function GizmoFactory() {
                                     The system runs on any USB camera and any HDMI projector. A
                                     venue with a laptop and a short-throw projector can install it
                                     in an afternoon. Marker cards are paper, replaceable on the
-                                    spot. The system is open source.
+                                    spot.
                                 </p>
                             </div>
                         </div>

@@ -116,7 +116,7 @@ export const PROJECTS = [
       { type: 'takeaways', items: [
         { num: '01', title: 'Tangible Beats Tactile', text: 'Putting the game on a wall and the controls in players\' hands changes the social shape of play. People hand each other blocks. They point at the wall. They argue about strategy. None of that happens around a screen.' },
         { num: '02', title: 'Browser-Native Wins for Installs', text: 'The same browser tab runs the editor, the engine, the calibration, and the show. No build pipeline, no native binaries, no platform drift. A museum can update a level by editing a JSON file.' },
-        { num: '03', title: 'Replicable Without Specialists', text: 'The system runs on any USB camera and any HDMI projector. A venue with a laptop and a short-throw projector can install it in an afternoon. Marker cards are paper, replaceable on the spot. The system is open source.' },
+        { num: '03', title: 'Replicable Without Specialists', text: 'The system runs on any USB camera and any HDMI projector. A venue with a laptop and a short-throw projector can install it in an afternoon. Marker cards are paper, replaceable on the spot.' },
       ]},
     ],
     links: [],

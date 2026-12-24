@@ -106,6 +106,7 @@ header,#foot{transition:opacity .3s}
 .flat dialog#list{position:static;margin:72px auto 24px;max-height:none}
 .nojs{position:fixed;inset:40% 20px auto;text-align:center}
 .nojs a{color:inherit}
-@media(max-width:640px){#words{width:100%}#go{width:100%}#go .main{flex:1;padding:0 10px}#again{padding:0 12px;font-size:15px}.step{width:48px}#foot{padding:0 16px 16px}header{padding:10px 12px 10px 16px}header .btn{padding:0 12px}#list-more{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){#words{width:100%}#go{width:100%}#go .main{flex:1;padding:0 10px}#again{padding:0 12px;font-size:15px}.step{width:48px}#foot{padding:0 16px 16px}header{padding:10px 12px 10px 16px}header .btn{padding:0 10px;font-size:15px}header b{font-size:16px}#list-more{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:380px){header{gap:8px;padding-left:12px}header .btn{padding:0 8px;font-size:14px}header b{font-size:14px}}
 @media(max-height:480px){h1{font-size:26px}#hint{font-size:14px;margin-top:2px}#words{width:auto}#go{width:auto}#foot{padding-bottom:10px;flex-wrap:nowrap}#go .btn{min-height:44px}}
 @media(prefers-reduced-motion:reduce){#street,header,#foot{transition:none}#project-page{animation:none}}

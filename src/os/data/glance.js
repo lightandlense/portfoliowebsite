@@ -9,7 +9,7 @@ export const GLANCE = {
   },
   'gizmo-factory': {
     result: 'A projected physics wall where cardboard blocks drive 25 mechanics, with the simulation responding within one frame.',
-    role: 'Designed and built it, open source',
+    role: 'Designed and built it',
     tech: 'Vanilla JavaScript, Matter.js, js-aruco2, ArUco markers, projector, USB camera',
     problem: 'Physics puzzle games live behind glass, so the tactile, social part of play is missing.',
     broke: 'The ArUco markers stopped tracking when the room light was too low, and blocks still do not always line up exactly with the projection.',
