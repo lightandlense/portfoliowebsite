@@ -761,7 +761,7 @@ export const PROJECTS = [
         { label: 'Phone', value: 'Same JavaScript physics and paint, in an Expo iOS shell with haptics' },
         { label: 'Audio', value: 'Synthesized per-object instruments, level key, playable with sound off' },
         { label: 'Access', value: 'Colour-blind modes with shape marks, calm tones, no ads, no data collected' },
-        { label: 'Status', value: 'iOS 1.0 submitted to App Store review, October 2026' },
+        { label: 'Status', value: 'On the App Store for iPhone' },
       ]},
       { type: 'h', text: 'What I Learned' },
       { type: 'takeaways', items: [
